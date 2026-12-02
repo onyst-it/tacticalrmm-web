@@ -1,6 +1,19 @@
 export type AgentPlatformType = "windows" | "linux" | "darwin";
 export type AgentTab = "mixed" | "server" | "workstation";
 
+export type BatteryState =
+  | "charging"
+  | "plugged_in"
+  | "on_battery"
+  | "no_battery"
+  | "unknown";
+
+export interface BatteryTelemetry {
+  state: BatteryState;
+  percent: number | null;
+  reported_at: string;
+}
+
 export interface Agent {
   id: number;
   agent_id: string;
@@ -9,6 +22,7 @@ export interface Agent {
   site: string;
   plat: AgentPlatformType;
   monitoring_type: AgentTab;
+  battery_status?: BatteryTelemetry | null;
 }
 
 export interface RegistryNode {
