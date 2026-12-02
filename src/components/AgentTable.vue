@@ -341,6 +341,9 @@
               <q-tooltip>Agent online</q-tooltip>
             </q-icon>
           </q-td>
+          <q-td key="battery" :props="props">
+            <BatteryStatusCell :battery="props.row.battery_status" />
+          </q-td>
           <q-td key="last_seen" :props="props">{{
             formatDate(props.row.last_seen)
           }}</q-td>
@@ -360,6 +363,7 @@ import { date } from "quasar";
 import EditAgent from "@/components/modals/agents/EditAgent.vue";
 import PendingActions from "@/components/logs/PendingActions.vue";
 import AgentActionMenu from "@/components/agents/AgentActionMenu.vue";
+import BatteryStatusCell from "@/components/agents/BatteryStatusCell.vue";
 import { runURLAction } from "@/api/core";
 import { runTakeControl, runRemoteBackground } from "@/api/agents";
 import { capitalize } from "@vue/shared";
@@ -368,6 +372,7 @@ export default {
   name: "AgentTable",
   components: {
     AgentActionMenu,
+    BatteryStatusCell,
   },
   props: ["agents", "columns", "search", "visibleColumns"],
   inject: ["refreshDashboard"],

@@ -598,6 +598,12 @@ export default {
           sortable: true,
         },
         {
+          name: "battery",
+          label: "Battery",
+          field: "battery_status",
+          align: "center",
+        },
+        {
           name: "last_seen",
           label: "Last Response",
           field: "last_seen",
@@ -628,6 +634,7 @@ export default {
         "pendingactions",
         "agentstatus",
         "needs_reboot",
+        "battery",
         "last_seen",
         "boot_time",
       ],
