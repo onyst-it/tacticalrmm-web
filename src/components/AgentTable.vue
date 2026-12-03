@@ -71,11 +71,7 @@
         </q-th>
       </template>
       <template v-slot:header-cell-agentstatus="props">
-        <q-th auto-width :props="props">
-          <q-icon name="fas fa-signal" size="1.2em">
-            <q-tooltip>Agent Status</q-tooltip>
-          </q-icon>
-        </q-th>
+        <q-th auto-width :props="props">Status</q-th>
       </template>
       <template v-slot:header-cell-needs_reboot="props">
         <q-th auto-width :props="props">
@@ -96,6 +92,17 @@
           <q-menu context-menu>
             <AgentActionMenu :agent="props.row" />
           </q-menu>
+          <q-td key="agentstatus" :props="props" auto-width>
+            <span
+              class="agent-connectivity"
+              :class="{ 'agent-connectivity--on': props.row.status === 'online' }"
+              role="img"
+              :aria-label="connectivityLabel(props.row.status)"
+            >
+              {{ props.row.status === "online" ? "ON" : "OFF" }}
+              <q-tooltip>{{ connectivityLabel(props.row.status) }}</q-tooltip>
+            </span>
+          </q-td>
           <q-td>
             <q-checkbox
               v-if="
@@ -315,34 +322,11 @@
               <q-tooltip>Reboot required</q-tooltip>
             </q-icon>
           </q-td>
-          <q-td key="agentstatus">
-            <q-icon
-              v-if="props.row.status === 'overdue'"
-              name="fas fa-signal"
-              size="1.2em"
-              :color="dash_negative_color"
-            >
-              <q-tooltip>Agent overdue</q-tooltip>
-            </q-icon>
-            <q-icon
-              v-else-if="props.row.status === 'offline'"
-              name="fas fa-signal"
-              size="1.2em"
-              :color="dash_warning_color"
-            >
-              <q-tooltip>Agent offline</q-tooltip>
-            </q-icon>
-            <q-icon
-              v-else
-              name="fas fa-signal"
-              size="1.2em"
-              :color="dash_positive_color"
-            >
-              <q-tooltip>Agent online</q-tooltip>
-            </q-icon>
-          </q-td>
           <q-td key="battery" :props="props">
-            <BatteryStatusCell :battery="props.row.battery_status" />
+            <BatteryStatusCell
+              :battery="props.row.battery_status"
+              :make-model="props.row.make_model"
+            />
           </q-td>
           <q-td key="last_seen" :props="props">{{
             formatDate(props.row.last_seen)
@@ -531,6 +515,11 @@ export default {
         });
       });
     },
+    connectivityLabel(status) {
+      if (status === "online") return "Online";
+      if (status === "overdue") return "Offline (overdue)";
+      return "Offline";
+    },
     agentClass(status) {
       if (status === "offline") {
         return "agent-offline";
@@ -587,3 +576,34 @@ export default {
   },
 };
 </script>
+
+<style scoped>
+.agent-connectivity {
+  display: inline-grid;
+  min-width: 2.65em;
+  place-items: center;
+  padding: 0.12em 0.38em;
+  border-radius: 999px;
+  background: #f7e5eb;
+  color: #7c3b51;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1.45;
+}
+
+.agent-connectivity--on {
+  background: #e5f1ea;
+  color: #25583f;
+}
+
+.body--dark .agent-connectivity {
+  background: #452d37;
+  color: #edbac9;
+}
+
+.body--dark .agent-connectivity--on {
+  background: #283c33;
+  color: #b3d9c2;
+}
+</style>

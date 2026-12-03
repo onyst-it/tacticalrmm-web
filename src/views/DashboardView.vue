@@ -491,6 +491,21 @@ export default {
       urlActions: [],
       columns: [
         {
+          name: "agentstatus",
+          label: "Status",
+          field: "status",
+          align: "center",
+          sort: (a, b) => {
+            const statusRank = {
+              online: 0,
+              offline: 1,
+              overdue: 2,
+            };
+            return (statusRank[a] ?? 3) - (statusRank[b] ?? 3);
+          },
+          sortable: true,
+        },
+        {
           name: "smsalert",
           align: "left",
         },
@@ -584,20 +599,6 @@ export default {
           sortable: true,
         },
         {
-          name: "agentstatus",
-          field: "status",
-          align: "left",
-          sort: (a, b) => {
-            const statusRank = {
-              online: 0,
-              offline: 1,
-              overdue: 2,
-            };
-            return (statusRank[a] ?? 3) - (statusRank[b] ?? 3);
-          },
-          sortable: true,
-        },
-        {
           name: "battery",
           label: "Battery",
           field: "battery_status",
@@ -619,6 +620,7 @@ export default {
         },
       ],
       visibleColumns: [
+        "agentstatus",
         "smsalert",
         "plat",
         "mon-type",
@@ -632,7 +634,6 @@ export default {
         "user",
         "patchespending",
         "pendingactions",
-        "agentstatus",
         "needs_reboot",
         "battery",
         "last_seen",

@@ -11,6 +11,7 @@ export type BatteryState =
 export interface BatteryTelemetry {
   state: BatteryState;
   percent: number | null;
+  source?: "ups";
   reported_at: string;
 }
 
