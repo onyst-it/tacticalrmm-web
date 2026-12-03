@@ -220,6 +220,7 @@
 // composition imports
 import { computed, onMounted, onBeforeUnmount, ref } from "vue";
 import { useQuasar } from "quasar";
+import { applyThemePreference } from "@/boot/theme";
 import { useStore } from "vuex";
 import { useDashboardStore } from "@/stores/dashboard";
 import { useAuthStore } from "@/stores/auth";
@@ -255,7 +256,7 @@ const darkMode = computed({
   },
   set: (value) => {
     axios.patch("/accounts/users/ui/", { dark_mode: value });
-    $q.dark.set(value);
+    applyThemePreference(value);
   },
 });
 
