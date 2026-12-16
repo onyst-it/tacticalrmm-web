@@ -35,16 +35,6 @@
           @click="refreshSoftware"
           icon="refresh"
         />
-        <q-btn
-          icon="add"
-          label="Install Software"
-          no-caps
-          dense
-          flat
-          push
-          @click="showInstallSoftwareModal"
-        />
-
         <q-space />
 
         <q-input
@@ -90,7 +80,6 @@ import {
 } from "@/api/software";
 
 // ui imports
-import InstallSoftware from "@/components/software/InstallSoftware.vue";
 import UninstallSoftware from "@/components/software/UninstallSoftware.vue";
 import ExportTableBtn from "@/components/ui/ExportTableBtn.vue";
 import { notifySuccess } from "@/utils/notify";
@@ -182,15 +171,6 @@ export default {
       loading.value = false;
     }
 
-    function showInstallSoftwareModal() {
-      $q.dialog({
-        component: InstallSoftware,
-        componentProps: {
-          agent_id: selectedAgent.value,
-        },
-      });
-    }
-
     function openUninstallSoftware(software) {
       $q.dialog({
         component: UninstallSoftware,
@@ -246,7 +226,6 @@ export default {
 
       // methods
       refreshSoftware,
-      showInstallSoftwareModal,
       openUninstallSoftware,
     };
   },

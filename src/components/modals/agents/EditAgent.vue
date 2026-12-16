@@ -578,7 +578,6 @@ export default {
         "logged_in_username",
         "last_logged_in_user",
         "needs_reboot",
-        "choco_installed",
         "policy",
         "mesh_node_id",
         "block_policy_inheritance",
