@@ -1,0 +1,28 @@
+.agents-tbl-sticky thead th.text-right,
+.agents-tbl-sticky tbody td.text-right {
+  text-align: left;
+}
+
+.agents-tbl-sticky tbody td:first-child:has([aria-label^="Select "]) {
+  text-align: center;
+}
+
+.agents-tbl-sticky thead th.text-center {
+  padding-inline: 22px;
+}
+
+.agents-tbl-sticky thead th.text-center > .column-filter-button,
+.agents-tbl-sticky thead th.text-center > .q-table__sort-icon {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  margin-inline: 0;
+}
+
+.agents-tbl-sticky thead th.text-center > .column-filter-button {
+  inset-inline-start: 2px;
+}
+
+.agents-tbl-sticky thead th.text-center > .q-table__sort-icon {
+  inset-inline-end: 4px;
+}
