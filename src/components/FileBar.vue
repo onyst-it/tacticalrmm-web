@@ -114,22 +114,6 @@
         <q-btn size="md" dense no-caps flat label="Tools">
           <q-menu auto-close>
             <q-list dense style="min-width: 100px">
-              <!-- bulk command -->
-              <q-item
-                clickable
-                v-close-popup
-                @click="showBulkAction('command')"
-              >
-                <q-item-section>Bulk Command</q-item-section>
-              </q-item>
-              <!-- bulk script -->
-              <q-item clickable v-close-popup @click="showBulkAction('script')">
-                <q-item-section>Bulk Script</q-item-section>
-              </q-item>
-              <!-- bulk patch management -->
-              <q-item clickable v-close-popup @click="showBulkAction('patch')">
-                <q-item-section>Bulk Patch Management</q-item-section>
-              </q-item>
               <!-- server maintenance -->
               <q-item
                 clickable
@@ -271,7 +255,6 @@ import AutomationManager from "@/components/automation/AutomationManager.vue";
 import AdminManager from "@/components/AdminManager.vue";
 import InstallAgent from "@/components/modals/agents/InstallAgent.vue";
 import AuditManager from "@/components/logs/AuditManager.vue";
-import BulkAction from "@/components/modals/agents/BulkAction.vue";
 import DeploymentTable from "@/components/clients/DeploymentTable.vue";
 import ServerMaintenance from "@/components/modals/core/ServerMaintenance.vue";
 import CodeSign from "@/components/modals/coresettings/CodeSign.vue";
@@ -405,25 +388,6 @@ export default {
     showScriptManager() {
       this.$q.dialog({
         component: ScriptManager,
-      });
-    },
-    showBulkAction(mode) {
-      const { agents, bulkAgentIds } = this.$store.state;
-      const selected = new Set(bulkAgentIds);
-      const platforms = [
-        ...new Set(
-          agents
-            .filter(({ agent_id }) => selected.has(agent_id))
-            .map(({ plat }) => plat),
-        ),
-      ];
-      this.$q.dialog({
-        component: BulkAction,
-        componentProps: {
-          mode: mode,
-          initialAgentIds: [...bulkAgentIds],
-          initialPlatform: platforms.length === 1 ? platforms[0] : undefined,
-        },
       });
     },
     showDebugLog() {

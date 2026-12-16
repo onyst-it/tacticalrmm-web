@@ -67,6 +67,9 @@
 
       <q-separator />
 
+      <p v-if="initialAgentIds && !agents.length" class="q-mt-md">
+        None of the selected assets are eligible for the current agent release.
+      </p>
       <q-option-group
         v-model="group"
         :options="agentOptions"
@@ -86,6 +89,9 @@ export default {
   name: "UpdateAgents",
   emits: ["close"],
   mixins: [mixins],
+  props: {
+    initialAgentIds: Array,
+  },
 
   data() {
     return {
@@ -111,13 +117,20 @@ export default {
           this.versions = r.data.versions;
           this.version = r.data.versions[0] ?? null;
           const eligible = r.data.eligible_agent_ids;
-          if (Array.isArray(eligible)) {
-            const eligibleIds = new Set(eligible);
-            this.agents = r.data.agents.filter((agent) =>
-              eligibleIds.has(agent.agent_id),
-            );
-          } else {
-            this.agents = r.data.agents;
+          const eligibleIds = Array.isArray(eligible)
+            ? new Set(eligible)
+            : null;
+          const selectedIds = this.initialAgentIds
+            ? new Set(this.initialAgentIds)
+            : null;
+          this.agents = r.data.agents.filter(
+            ({ agent_id }) =>
+              (!eligibleIds || eligibleIds.has(agent_id)) &&
+              (!selectedIds || selectedIds.has(agent_id)),
+          );
+          if (selectedIds) {
+            this.group = this.agents.map(({ agent_id }) => agent_id);
+            this.selectAll = this.group.length > 0;
           }
           this.$q.loading.hide();
         })
