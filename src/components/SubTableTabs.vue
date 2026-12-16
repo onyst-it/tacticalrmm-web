@@ -20,7 +20,7 @@
           name="summary"
           icon="fas fa-info-circle"
           size="xs"
-          label="Summary"
+          label="Overview"
         />
         <q-tab
           v-if="activeTabs.includes('checks')"

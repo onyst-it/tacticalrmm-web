@@ -51,14 +51,50 @@
                     />
                   </q-card-section>
                   <q-card-section class="row">
-                    <div class="col-2">Description:</div>
+                    <div class="col-2">Tag</div>
                     <div class="col-2"></div>
+                    <q-input outlined dense v-model="agent.tag" class="col-8" />
+                  </q-card-section>
+                  <q-card-section class="q-gutter-md">
                     <q-input
+                      v-model="agent.warranty_expiration"
+                      label="Warranty Expiration Date"
+                      type="date"
                       outlined
                       dense
-                      v-model="agent.description"
-                      class="col-8"
+                      stack-label
                     />
+                    <q-checkbox v-model="agent.leased" label="Leased" />
+                    <template v-if="agent.leased">
+                      <q-input
+                        v-model.number="agent.lease_term_months"
+                        label="Lease term in months"
+                        type="number"
+                        outlined
+                        dense
+                        min="1"
+                        max="32767"
+                        step="1"
+                        :rules="[
+                          (value) =>
+                            (Number.isInteger(value) &&
+                              value >= 1 &&
+                              value <= 32767) ||
+                            'Enter the number of months',
+                        ]"
+                      />
+                      <q-input
+                        v-model="agent.lease_end_date"
+                        label="Lease End Date"
+                        type="date"
+                        outlined
+                        dense
+                        stack-label
+                        :rules="[
+                          (value) => !!value || 'Enter the lease end date',
+                        ]"
+                      />
+                    </template>
                   </q-card-section>
                   <q-card-section class="row">
                     <div class="col-2">Timezone:</div>
@@ -451,7 +487,7 @@ export default {
   methods: {
     getAgentInfo() {
       this.$axios.get(`/agents/${this.agent_id}/`).then((r) => {
-        this.agent = r.data;
+        this.agent = { ...r.data, tag: r.data.tag ?? r.data.description ?? "" };
         this.allTimezones = Object.freeze(r.data.all_timezones);
 
         // r.data.time_zone is the actual db column from the agent
@@ -502,6 +538,7 @@ export default {
     editAgent() {
       // TODO we need to fix the serializer to not send this stuff
       const toRemove = [
+        "description",
         "created_by",
         "created_time",
         "modified_by",
@@ -544,7 +581,14 @@ export default {
       ];
 
       // create shallow copy so we don't break UI when save fails
-      const payload = { ...this.agent };
+      const payload = {
+        ...this.agent,
+        warranty_expiration: this.agent.warranty_expiration || null,
+        lease_term_months: this.agent.leased
+          ? this.agent.lease_term_months
+          : null,
+        lease_end_date: this.agent.leased ? this.agent.lease_end_date : null,
+      };
 
       for (const elem of toRemove) {
         delete payload[elem];

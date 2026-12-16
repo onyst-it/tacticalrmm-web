@@ -76,10 +76,22 @@
       </q-btn-dropdown>
     </q-bar>
     <q-separator class="q-mt-sm" />
+    <h3 class="text-subtitle1 text-weight-bold q-mt-md q-mb-sm">Overview</h3>
     <div class="row">
       <div class="col-4">
         <!-- left -->
         <span class="text-subtitle2 text-bold">Hardware Details</span>
+        <div v-if="summary.tag || summary.description">
+          Tag {{ summary.tag ?? summary.description }}
+        </div>
+        <div v-if="summary.warranty_expiration">
+          Warranty expires {{ summary.warranty_expiration }}
+        </div>
+        <div v-if="summary.leased && summary.lease_end_date">
+          Lease ends {{ summary.lease_end_date }} ({{
+            summary.lease_term_months
+          }}-month term)
+        </div>
         <q-list dense>
           <q-item>
             <q-item-section avatar>
@@ -226,8 +238,14 @@
       </div>
       <div class="col-2"></div>
     </div>
+    <AssetActivity
+      v-if="summary.agent_id === selectedAgent"
+      :agent-id="selectedAgent"
+      :platform="summary.plat"
+    />
     <q-inner-loading :showing="loading" color="primary" />
   </div>
+  <div v-else class="q-pa-sm">Asset overview is unavailable</div>
 </template>
 
 <script>
@@ -245,11 +263,13 @@ import { fetchCustomFields } from "@/api/core";
 
 // ui imports
 import AgentActionMenu from "@/components/agents/AgentActionMenu.vue";
+import AssetActivity from "@/components/agents/AssetActivity.vue";
 
 export default {
   name: "SummaryTab",
   components: {
     AgentActionMenu,
+    AssetActivity,
   },
   setup() {
     // vuex setup
@@ -268,9 +288,9 @@ export default {
 
     const serial_number = computed(() => {
       if (summary.value.plat === "windows") {
-        return summary.value.wmi_detail.bios?.[0]?.[0]?.SerialNumber;
+        return summary.value.wmi_detail?.bios?.[0]?.[0]?.SerialNumber;
       } else {
-        return summary.value.wmi_detail.serialnumber;
+        return summary.value.wmi_detail?.serialnumber;
       }
     });
 
@@ -330,13 +350,27 @@ export default {
       return ret;
     });
 
+    let summaryRequest = 0;
     async function getSummary() {
+      const agentId = selectedAgent.value;
+      const request = ++summaryRequest;
       loading.value = true;
-      summary.value = await fetchAgent(selectedAgent.value);
-      customFieldsDefinitions.value = await fetchCustomFields();
-      store.commit("setRefreshSummaryTab", false);
-      store.commit("setAgentPlatform", summary.value.plat);
-      loading.value = false;
+      try {
+        const [agent, definitions] = await Promise.all([
+          fetchAgent(agentId),
+          fetchCustomFields(),
+        ]);
+        if (request !== summaryRequest || selectedAgent.value !== agentId)
+          return;
+        summary.value = agent;
+        customFieldsDefinitions.value = definitions;
+        if (agent) store.commit("setAgentPlatform", agent.plat);
+      } finally {
+        if (request === summaryRequest) {
+          store.commit("setRefreshSummaryTab", false);
+          loading.value = false;
+        }
+      }
     }
 
     async function refreshSummary() {

@@ -8,14 +8,16 @@
       }"
       class="agents-tbl-sticky"
       :table-style="{ 'max-height': tableHeight }"
+      ref="assetGrid"
       :rows="agents"
       :filter="search"
       :filter-method="filterTable"
       :columns="columns"
       :visible-columns="visibleColumns"
-      row-key="id"
+      row-key="agent_id"
       binary-state-sort
       virtual-scroll
+      @virtual-scroll="setVisibleRange"
       v-model:pagination="pagination"
       :rows-per-page-options="[0]"
       no-data-label="No Agents"
@@ -95,7 +97,9 @@
           <q-td key="agentstatus" :props="props" auto-width>
             <span
               class="agent-connectivity"
-              :class="{ 'agent-connectivity--on': props.row.status === 'online' }"
+              :class="{
+                'agent-connectivity--on': props.row.status === 'online',
+              }"
               role="img"
               :aria-label="connectivityLabel(props.row.status)"
             >
@@ -277,9 +281,12 @@
             props.row.client_name
           }}</q-td>
           <q-td key="site_name" :props="props">{{ props.row.site_name }}</q-td>
+          <q-td key="tag" :props="props">{{
+            props.row.tag ?? props.row.description
+          }}</q-td>
           <q-td key="hostname" :props="props">{{ props.row.hostname }}</q-td>
-          <q-td key="description" :props="props">{{
-            props.row.description
+          <q-td key="os_version" :props="props">{{
+            props.row.operating_system
           }}</q-td>
           <q-td key="user" :props="props">
             <span class="text-italic" v-if="props.row.italic">{{
@@ -328,6 +335,12 @@
               :make-model="props.row.make_model"
             />
           </q-td>
+          <q-td key="leased" :props="props">
+            <LeaseRemaining
+              v-if="props.row.leased"
+              :end-date="props.row.lease_end_date"
+            />
+          </q-td>
           <q-td key="last_seen" :props="props">{{
             formatDate(props.row.last_seen)
           }}</q-td>
@@ -348,6 +361,8 @@ import EditAgent from "@/components/modals/agents/EditAgent.vue";
 import PendingActions from "@/components/logs/PendingActions.vue";
 import AgentActionMenu from "@/components/agents/AgentActionMenu.vue";
 import BatteryStatusCell from "@/components/agents/BatteryStatusCell.vue";
+import LeaseRemaining from "@/components/agents/LeaseRemaining.vue";
+import { useVisibleAgentStatus } from "@/composables/visibleAgentStatus";
 import { runURLAction } from "@/api/core";
 import { runTakeControl, runRemoteBackground } from "@/api/agents";
 import { capitalize } from "@vue/shared";
@@ -357,8 +372,12 @@ export default {
   components: {
     AgentActionMenu,
     BatteryStatusCell,
+    LeaseRemaining,
   },
   props: ["agents", "columns", "search", "visibleColumns"],
+  setup(props) {
+    return useVisibleAgentStatus(props);
+  },
   inject: ["refreshDashboard"],
   mixins: [mixins],
   data() {
@@ -578,14 +597,24 @@ export default {
 </script>
 
 <style scoped>
+.agents-tbl-sticky {
+  --agent-offline-background: #f7e5eb;
+  --agent-offline-color: #7c3b51;
+}
+
+.body--dark .agents-tbl-sticky {
+  --agent-offline-background: #452d37;
+  --agent-offline-color: #edbac9;
+}
+
 .agent-connectivity {
   display: inline-grid;
   min-width: 2.65em;
   place-items: center;
   padding: 0.12em 0.38em;
   border-radius: 999px;
-  background: #f7e5eb;
-  color: #7c3b51;
+  background: var(--agent-offline-background);
+  color: var(--agent-offline-color);
   font-size: 0.68rem;
   font-weight: 700;
   letter-spacing: 0.03em;
@@ -595,11 +624,6 @@ export default {
 .agent-connectivity--on {
   background: #e5f1ea;
   color: #25583f;
-}
-
-.body--dark .agent-connectivity {
-  background: #452d37;
-  color: #edbac9;
 }
 
 .body--dark .agent-connectivity--on {

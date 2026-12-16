@@ -63,9 +63,9 @@
         </div>
         <div class="q-pa-xs q-gutter-xs">
           <q-badge class="text-caption q-mr-xs" color="grey" text-color="black">
-            <code>-desc "Desired custom description on agent"</code>
+            <code>-desc "Desired asset tag"</code>
           </q-badge>
-          <span> Set agent description field during install </span>
+          <span> Set the asset tag during install </span>
         </div>
         <div class="q-pa-xs q-gutter-xs">
           <q-badge class="text-caption q-mr-xs" color="grey" text-color="black">

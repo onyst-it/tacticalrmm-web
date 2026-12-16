@@ -129,6 +129,22 @@ export default function () {
       setAgents(state, agents) {
         state.agents = agents;
       },
+      mergeAgentTelemetry(state, statuses) {
+        const incoming = new Map(statuses.map((item) => [item.agent_id, item]));
+        for (const agent of state.agents) {
+          const item = incoming.get(agent.agent_id);
+          if (!item) continue;
+          if (item.status !== agent.status) agent.status = item.status;
+          if (item.last_seen !== agent.last_seen)
+            agent.last_seen = item.last_seen;
+          if (
+            JSON.stringify(item.battery_status) !==
+            JSON.stringify(agent.battery_status)
+          ) {
+            agent.battery_status = item.battery_status;
+          }
+        }
+      },
       setRefreshSummaryTab(state, val) {
         state.refreshSummaryTab = val;
       },
