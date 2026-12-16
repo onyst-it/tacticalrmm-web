@@ -54,18 +54,33 @@
         </q-card-section>
         <q-separator />
         <q-card-section class="scroll" style="max-height: 62vh">
-          <q-select
-            v-model="filter"
-            :options="categories"
-            emit-value
-            map-options
-            dense
-            outlined
-            label="Activity type"
-            class="q-mb-md"
-          />
+          <div class="row q-col-gutter-sm q-mb-md">
+            <div class="col-12 col-sm-6">
+              <q-select
+                v-model="filter"
+                :options="categories"
+                emit-value
+                map-options
+                dense
+                outlined
+                label="Activity type"
+              />
+            </div>
+            <div class="col-12 col-sm-6">
+              <q-select
+                v-model="days"
+                :options="periods"
+                emit-value
+                map-options
+                dense
+                outlined
+                label="Date range"
+              />
+            </div>
+          </div>
+          <q-linear-progress v-if="archiveLoading" indeterminate />
           <q-list dense separator>
-            <q-item v-for="event in filteredEvents" :key="event.id">
+            <q-item v-for="event in archivedEvents" :key="event.id">
               <q-item-section>
                 <q-item-label>{{ describe(event) }}</q-item-label>
                 <q-item-label v-if="event.message" caption>{{
@@ -74,24 +89,24 @@
               </q-item-section>
               <q-item-section side>{{ dateLabel(event) }}</q-item-section>
             </q-item>
-            <q-item v-if="!loading && !filteredEvents.length"
-              >No matching activity recorded</q-item
+            <q-item
+              v-if="!archiveLoading && !archiveError && !archivedEvents.length"
             >
+              No activity was recorded in this date range
+            </q-item>
           </q-list>
-          <div v-if="historyError || errorsLabel" class="text-caption q-mt-sm">
-            {{ historyError }} {{ errorsLabel }}
+          <div v-if="archiveError" class="text-caption q-mt-sm" role="status">
+            {{ archiveError }}
           </div>
         </q-card-section>
         <q-card-actions align="right">
           <q-btn
-            v-if="
-              cursor && ['all', 'installed', 'uninstalled'].includes(filter)
-            "
+            v-if="archiveError || archiveCursor"
             no-caps
             flat
-            label="Load older activity"
-            :loading="loading"
-            @click="loadHistory(cursor)"
+            :label="archiveError ? 'Retry' : 'Load older activity'"
+            :loading="archiveLoading"
+            @click="loadArchive(archiveCursor)"
           />
         </q-card-actions>
       </q-card>
@@ -114,7 +129,15 @@ const errors = ref([]);
 const errorState = ref("");
 const historyError = ref("");
 const loading = ref(false);
-const cursor = ref(null);
+const archivedEvents = ref([]);
+const archiveCursor = ref(null);
+const archiveLoading = ref(false);
+const archiveError = ref("");
+const days = ref(365);
+const periods = [1, 7, 30, 90, 365].map((value) => ({
+  label: value === 1 ? "Last 24 hours" : `Last ${value} days`,
+  value,
+}));
 const filter = ref("all");
 const categories = [
   { label: "All activity", value: "all" },
@@ -131,11 +154,6 @@ const events = computed(() =>
       (Date.parse(b.occurred_at) || 0) - (Date.parse(a.occurred_at) || 0),
   ),
 );
-const filteredEvents = computed(() =>
-  filter.value === "all"
-    ? events.value
-    : events.value.filter((event) => event.kind === filter.value),
-);
 const errorsLabel = computed(
   () =>
     ({
@@ -149,6 +167,7 @@ const errorsLabel = computed(
 );
 
 let historyRequest;
+let archiveRequest;
 let errorRequest;
 let refreshTimer;
 
@@ -170,7 +189,7 @@ function dateLabel(event) {
     : event.reported_time || "";
 }
 
-async function loadHistory(next = null) {
+async function loadHistory() {
   historyRequest?.abort();
   const request = new AbortController();
   historyRequest = request;
@@ -180,19 +199,14 @@ async function loadHistory(next = null) {
     const { data } = await axios.get(
       "/agents/" + encodeURIComponent(props.agentId) + "/activity/",
       {
-        params: next ? { cursor: next } : {},
         adapter: "fetch",
         signal: request.signal,
         skipGlobalErrorNotify: true,
       },
     );
     if (request.signal.aborted) return;
-    const rows = Array.isArray(data.results) ? data.results : [];
-    history.value = next ? [...history.value, ...rows] : rows;
-    if (!next) observations.value = data.observations ?? [];
-    cursor.value = data.next
-      ? new URL(data.next, window.location.origin).searchParams.get("cursor")
-      : null;
+    history.value = Array.isArray(data.results) ? data.results : [];
+    observations.value = data.observations ?? [];
   } catch {
     if (!request.signal.aborted)
       historyError.value = "Software activity is currently unavailable.";
@@ -213,7 +227,7 @@ async function loadErrors() {
       {
         adapter: "fetch",
         signal: request.signal,
-        timeout: 22000,
+        timeout: 28000,
         skipGlobalErrorNotify: true,
       },
     );
@@ -228,6 +242,44 @@ async function loadErrors() {
   }
 }
 
+async function loadArchive(cursor = null) {
+  archiveRequest?.abort();
+  const request = new AbortController();
+  archiveRequest = request;
+  archiveLoading.value = true;
+  archiveError.value = "";
+  try {
+    const { data } = await axios.get(
+      "/agents/" + encodeURIComponent(props.agentId) + "/activity/",
+      {
+        params: { days: days.value, kind: filter.value, cursor },
+        adapter: "fetch",
+        signal: request.signal,
+        skipGlobalErrorNotify: true,
+      },
+    );
+    if (request.signal.aborted) return;
+    const rows = data.results ?? [];
+    archivedEvents.value = cursor ? [...archivedEvents.value, ...rows] : rows;
+    archiveCursor.value = data.next
+      ? new URL(data.next, window.location.origin).searchParams.get("cursor")
+      : null;
+  } catch {
+    if (!request.signal.aborted) {
+      archiveError.value = "Recorded activity is currently unavailable.";
+    }
+  } finally {
+    if (archiveRequest === request) archiveLoading.value = false;
+  }
+}
+
+watch([expanded, days, filter], ([open]) => {
+  archiveRequest?.abort();
+  archiveCursor.value = null;
+  archivedEvents.value = [];
+  if (open) loadArchive();
+});
+
 function reload() {
   loadHistory();
   loadErrors();
@@ -240,7 +292,6 @@ watch(
     history.value = [];
     observations.value = [];
     errors.value = [];
-    cursor.value = null;
     errorState.value = "";
     filter.value = "all";
     reload();
@@ -255,6 +306,7 @@ onMounted(() => {
 });
 onUnmounted(() => {
   window.clearInterval(refreshTimer);
+  archiveRequest?.abort();
   historyRequest?.abort();
   errorRequest?.abort();
 });
