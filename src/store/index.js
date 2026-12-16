@@ -30,6 +30,7 @@ export default function () {
         hosted: false,
         clearSearchWhenSwitching: false,
         currentTRMMVersion: null,
+        onystTRMMVersion: null,
         latestTRMMVersion: null,
         dateFormat: "MMM-DD-YYYY - HH:mm",
         openAIIntegrationEnabled: false,
@@ -125,6 +126,9 @@ export default function () {
       },
       setCurrentTRMMVersion(state, val) {
         state.currentTRMMVersion = val;
+      },
+      setOnystTRMMVersion(state, val) {
+        state.onystTRMMVersion = val;
       },
       setAgents(state, agents) {
         state.agents = agents;
@@ -260,6 +264,7 @@ export default function () {
         }
         applyThemePreference(data.dark_mode);
         commit("setCurrentTRMMVersion", data.trmm_version);
+        commit("setOnystTRMMVersion", data.onyst_trmm_version ?? null);
         commit("setLatestTRMMVersion", data.latest_trmm_ver);
         commit("SET_AGENT_DBLCLICK_ACTION", data.dbl_click_action);
         commit("SET_URL_ACTION", data.url_action);

@@ -60,9 +60,18 @@
           <q-tooltip>Back to Dashboard</q-tooltip>
         </q-btn>
         <q-toolbar-title>
-          Tactical RMM<span class="text-overline q-ml-sm"
-            >v{{ currentTRMMVersion }}</span
+          Tactical RMM
+          <span
+            v-if="currentTRMMVersion"
+            class="text-overline q-ml-sm"
+            tabindex="0"
           >
+            v{{ onystTRMMVersion || currentTRMMVersion }}
+            <q-tooltip>
+              <div>Upstream server v{{ currentTRMMVersion }}</div>
+              <div>ONYST dashboard v{{ dashboardVersion }}</div>
+            </q-tooltip>
+          </span>
           <!-- update check -->
           <q-chip
             v-if="updateAvailable"
@@ -228,6 +237,10 @@ import { storeToRefs } from "pinia";
 import { resetTwoFactor } from "@/api/accounts";
 import { notifyError, notifySuccess } from "@/utils/notify";
 import axios from "axios";
+import {
+  onystRevision,
+  version as upstreamDashboardVersion,
+} from "../../package.json";
 
 // webtermn
 import { checkWebTermPerms, openWebTerminal } from "@/api/core";
@@ -261,6 +274,8 @@ const darkMode = computed({
 });
 
 const currentTRMMVersion = computed(() => store.state.currentTRMMVersion);
+const onystTRMMVersion = computed(() => store.state.onystTRMMVersion);
+const dashboardVersion = `${upstreamDashboardVersion}.${onystRevision}`;
 const latestTRMMVersion = computed(() => store.state.latestTRMMVersion);
 const needRefresh = computed(() => store.state.needrefresh);
 const hosted = computed(() => store.state.hosted);
