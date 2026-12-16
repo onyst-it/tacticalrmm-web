@@ -236,6 +236,7 @@ import { useAuthStore } from "@/stores/auth";
 import { storeToRefs } from "pinia";
 import { resetTwoFactor } from "@/api/accounts";
 import { notifyError, notifySuccess } from "@/utils/notify";
+import { isNewerStableRelease } from "@/utils/releaseVersion";
 import axios from "axios";
 import {
   onystRevision,
@@ -328,15 +329,11 @@ async function openWebTerm() {
   }
 }
 
-const updateAvailable = computed(() => {
-  if (
-    latestTRMMVersion.value === "error" ||
-    hosted.value ||
-    currentTRMMVersion.value?.includes("-dev")
-  )
-    return false;
-  return currentTRMMVersion.value !== latestTRMMVersion.value;
-});
+const updateAvailable = computed(
+  () =>
+    !hosted.value &&
+    isNewerStableRelease(latestTRMMVersion.value, currentTRMMVersion.value),
+);
 
 const poll = ref(null);
 

@@ -109,8 +109,16 @@ export default {
         .get("/agents/versions/")
         .then((r) => {
           this.versions = r.data.versions;
-          this.version = r.data.versions[0];
-          this.agents = r.data.agents;
+          this.version = r.data.versions[0] ?? null;
+          const eligible = r.data.eligible_agent_ids;
+          if (Array.isArray(eligible)) {
+            const eligibleIds = new Set(eligible);
+            this.agents = r.data.agents.filter((agent) =>
+              eligibleIds.has(agent.agent_id),
+            );
+          } else {
+            this.agents = r.data.agents;
+          }
           this.$q.loading.hide();
         })
         .catch(() => {
