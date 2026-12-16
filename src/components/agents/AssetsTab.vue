@@ -1,127 +1,127 @@
 <template>
   <div v-if="!selectedAgent" class="q-pa-sm">No agent selected</div>
-  <div v-else-if="agentPlatform.toLowerCase() !== 'windows'" class="q-pa-sm">
+  <div v-else-if="!isWindows" class="q-pa-sm">
     Only supported for Windows agents at this time
   </div>
-  <div v-else>
-    <q-tabs
-      v-model="tab"
+  <div v-else class="column no-wrap" :style="{ height: tabHeight }">
+    <q-input
+      v-model="query"
+      class="q-ma-sm asset-search"
       dense
-      class="text-grey"
-      active-color="primary"
-      indicator-color="primary"
-      align="justify"
-      narrow-indicator
-      no-caps
+      outlined
+      clearable
+      label="Search asset details"
     >
-      <q-tab name="os" label="Operating System" />
-      <q-tab name="cpu" label="CPU" />
-      <q-tab name="mem" label="Memory" />
-      <q-tab name="usb" label="USB" />
-      <q-tab name="bios" label="Bios" />
-      <q-tab name="disk" label="Disks" />
-      <q-tab name="comp_sys" label="Computer System" />
-      <q-tab name="base_board" label="Motherboard" />
-      <q-tab name="comp_sys_prod" label="Computer System Product" />
-      <q-tab name="network_config" label="Network Config" />
-      <q-tab name="graphics" label="Graphics" />
-      <q-tab name="desktop_monitor" label="Monitors" />
-      <q-tab name="network_adapter" label="Network Adapters" />
-    </q-tabs>
+      <template #prepend>
+        <q-icon name="search" />
+      </template>
+    </q-input>
 
-    <q-separator />
-
-    <q-tab-panels v-model="tab">
-      <q-tab-panel name="os">
-        <WmiDetail :info="assets.os" />
-      </q-tab-panel>
-      <q-tab-panel name="cpu">
-        <WmiDetail :info="assets.cpu" />
-      </q-tab-panel>
-      <q-tab-panel name="mem">
-        <WmiDetail :info="assets.mem" />
-      </q-tab-panel>
-      <q-tab-panel name="usb">
-        <WmiDetail :info="assets.usb" />
-      </q-tab-panel>
-      <q-tab-panel name="bios">
-        <WmiDetail :info="assets.bios" />
-      </q-tab-panel>
-      <q-tab-panel name="disk">
-        <WmiDetail :info="assets.disk" />
-      </q-tab-panel>
-      <q-tab-panel name="comp_sys">
-        <WmiDetail :info="assets.comp_sys" />
-      </q-tab-panel>
-      <q-tab-panel name="base_board">
-        <WmiDetail :info="assets.base_board" />
-      </q-tab-panel>
-      <q-tab-panel name="comp_sys_prod">
-        <WmiDetail :info="assets.comp_sys_prod" />
-      </q-tab-panel>
-      <q-tab-panel name="network_config">
-        <WmiDetail :info="assets.network_config" />
-      </q-tab-panel>
-      <q-tab-panel name="desktop_monitor">
-        <WmiDetail :info="assets.desktop_monitor" />
-      </q-tab-panel>
-      <q-tab-panel name="graphics">
-        <WmiDetail :info="assets.graphics" />
-      </q-tab-panel>
-      <q-tab-panel name="network_adapter">
-        <WmiDetail :info="assets.network_adapter" />
-      </q-tab-panel>
-    </q-tab-panels>
+    <q-linear-progress
+      v-if="loading"
+      indeterminate
+      aria-label="Loading asset details"
+    />
+    <div v-else-if="loadFailed" class="q-pa-sm" role="status">
+      Unable to load asset details.
+    </div>
+    <template v-else-if="visibleTabs.length">
+      <q-tabs
+        v-model="tab"
+        dense
+        class="text-grey"
+        active-color="primary"
+        indicator-color="primary"
+        align="left"
+        narrow-indicator
+        no-caps
+      >
+        <q-tab
+          v-for="section in visibleTabs"
+          :key="section.name"
+          :name="section.name"
+          :label="`${section.label} (${section.count})`"
+        />
+      </q-tabs>
+      <q-separator />
+      <q-tab-panels v-model="tab" class="col asset-panels" :animated="false">
+        <q-tab-panel
+          v-for="section in visibleTabs"
+          :key="section.name"
+          :name="section.name"
+          class="q-pa-sm"
+        >
+          <WmiDetail v-if="section.count" :groups="section.groups" />
+          <div v-else>No asset details reported for this category.</div>
+        </q-tab-panel>
+      </q-tab-panels>
+    </template>
+    <div v-else class="q-pa-sm" role="status">No matching asset details.</div>
   </div>
 </template>
 
-<script>
-// composition imports
-import { ref, computed, watch, onMounted } from "vue";
+<script setup>
+import { computed, ref, shallowRef, watch } from "vue";
 import { useStore } from "vuex";
 import { fetchAgent } from "@/api/agents";
-
-// ui imports
 import WmiDetail from "@/components/agents/WmiDetail.vue";
+import {
+  indexAssetDetails,
+  searchAssetDetails,
+} from "@/utils/assetDetailsSearch";
 
-export default {
-  name: "AssetsTab",
-  components: { WmiDetail },
-  setup() {
-    // setup vuex
-    const store = useStore();
-    const selectedAgent = computed(() => store.state.selectedRow);
-    const agentPlatform = computed(() => store.state.agentPlatform);
-    const loading = ref(false);
+const store = useStore();
+const selectedAgent = computed(() => store.state.selectedRow);
+const isWindows = computed(
+  () => store.state.agentPlatform?.toLowerCase() === "windows",
+);
+const tabHeight = computed(() => store.state.tabHeight);
+const loading = ref(false);
+const loadFailed = ref(false);
+const inventory = shallowRef(indexAssetDetails());
+const query = ref("");
+const tab = ref("os");
+const visibleTabs = computed(() =>
+  searchAssetDetails(inventory.value, query.value),
+);
 
-    // assets tab logic
-    const assets = ref({});
-    const tab = ref("os");
-
-    async function getWMIData() {
-      loading.value = true;
-      const { wmi_detail } = await fetchAgent(selectedAgent.value);
-      assets.value = wmi_detail;
-      loading.value = false;
-    }
-
-    watch(selectedAgent, (newValue) => {
-      if (newValue) {
-        getWMIData();
-      }
+watch(
+  [selectedAgent, isWindows],
+  async ([agent, supported], _, onCleanup) => {
+    let active = true;
+    onCleanup(() => {
+      active = false;
     });
 
-    onMounted(() => {
-      if (selectedAgent.value) getWMIData();
-    });
+    query.value = "";
+    tab.value = "os";
+    inventory.value = indexAssetDetails();
+    loadFailed.value = false;
+    loading.value = Boolean(agent && supported);
+    if (!loading.value) return;
 
-    return {
-      // reactive data
-      assets,
-      tab,
-      selectedAgent,
-      agentPlatform,
-    };
+    const details = await fetchAgent(agent);
+    if (!active) return;
+    inventory.value = indexAssetDetails(details?.wmi_detail);
+    loadFailed.value = !details;
+    loading.value = false;
   },
-};
+  { immediate: true },
+);
+
+watch(visibleTabs, (tabs) => {
+  if (!tabs.some(({ name }) => name === tab.value)) {
+    tab.value = tabs[0]?.name ?? null;
+  }
+});
 </script>
+
+<style scoped>
+.asset-search {
+  width: min(32rem, calc(100% - 16px));
+}
+
+.asset-panels {
+  min-height: 0;
+}
+</style>
