@@ -246,9 +246,6 @@
             props.row.tag ?? props.row.description
           }}</q-td>
           <q-td key="hostname" :props="props">{{ props.row.hostname }}</q-td>
-          <q-td key="os_version" :props="props">{{
-            props.row.operating_system
-          }}</q-td>
           <q-td key="user" :props="props">
             <AgentUserCell :row="props.row" />
           </q-td>
@@ -304,6 +301,9 @@
           }}</q-td>
           <q-td key="boot_time" :props="props">{{
             bootTime(props.row.boot_time)
+          }}</q-td>
+          <q-td key="os_version" :props="props">{{
+            props.row.operating_system
           }}</q-td>
         </q-tr>
       </template>

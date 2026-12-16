@@ -570,13 +570,6 @@ export default {
           align: "left",
         },
         {
-          name: "os_version",
-          label: "OS Version",
-          field: "operating_system",
-          sortable: true,
-          align: "left",
-        },
-        {
           name: "user",
           label: "User",
           field: "logged_username",
@@ -632,6 +625,13 @@ export default {
           sortable: true,
           align: "left",
         },
+        {
+          name: "os_version",
+          label: "OS Version",
+          field: "operating_system",
+          sortable: true,
+          align: "left",
+        },
       ],
       visibleColumns: [
         "agentstatus",
@@ -645,7 +645,6 @@ export default {
         "site_name",
         "tag",
         "hostname",
-        "os_version",
         "user",
         "patchespending",
         "pendingactions",
@@ -654,6 +653,7 @@ export default {
         "leased",
         "last_seen",
         "boot_time",
+        "os_version",
       ],
     };
   },
