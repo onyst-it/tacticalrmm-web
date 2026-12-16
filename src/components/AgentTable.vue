@@ -16,6 +16,8 @@
       :columns="columns"
       :visible-columns="visibleColumns"
       row-key="agent_id"
+      selection="multiple"
+      v-model:selected="bulkCheckedRows"
       binary-state-sort
       virtual-scroll
       @virtual-scroll="setVisibleRange"
@@ -25,6 +27,9 @@
       :loading="agentTableLoading"
     >
       <template v-if="Object.keys(columnFilters).length" v-slot:top>
+        <span v-if="selectedMatchingRows.length"
+          >{{ selectedMatchingRows.length }} selected</span
+        >
         <q-space />
         <q-btn
           flat
@@ -41,6 +46,15 @@
           @change-filter="setColumnFilter(scope.col.name, $event)"
         />
       </template>
+      <template v-slot:header-selection>
+        <q-checkbox
+          dense
+          aria-label="Select all matching assets"
+          :model-value="bulkHeaderValue"
+          :disable="bulkRows.length === 0"
+          @update:model-value="toggleMatchingAssets"
+        />
+      </template>
       <!-- body slots -->
       <template v-slot:body="props">
         <q-tr
@@ -53,6 +67,15 @@
           <q-menu context-menu>
             <AgentActionMenu :agent="props.row" />
           </q-menu>
+          <q-td auto-width>
+            <q-checkbox
+              v-model="props.selected"
+              dense
+              :aria-label="`Select ${props.row.hostname}`"
+              @click.stop
+              @dblclick.stop
+            />
+          </q-td>
           <q-td key="agentstatus" :props="props" auto-width>
             <span
               class="agent-connectivity"
@@ -65,93 +88,6 @@
               {{ props.row.status === "online" ? "ON" : "OFF" }}
               <q-tooltip>{{ connectivityLabel(props.row.status) }}</q-tooltip>
             </span>
-          </q-td>
-          <q-td>
-            <q-checkbox
-              v-if="
-                props.row.alert_template &&
-                props.row.alert_template.always_text !== null
-              "
-              v-model="props.row.alert_template.always_text"
-              disable
-              dense
-            >
-              <q-tooltip>
-                Setting is overridden by alert template:
-                {{ props.row.alert_template.name }}
-              </q-tooltip>
-            </q-checkbox>
-
-            <q-checkbox
-              v-else
-              dense
-              @update:model-value="
-                overdueAlert('text', props.row, props.row.overdue_text_alert)
-              "
-              v-model="props.row.overdue_text_alert"
-            >
-              <q-tooltip>Send a SMS alert when agent is overdue</q-tooltip>
-            </q-checkbox>
-          </q-td>
-          <q-td>
-            <q-checkbox
-              v-if="
-                props.row.alert_template &&
-                props.row.alert_template.always_email !== null
-              "
-              v-model="props.row.alert_template.always_email"
-              disable
-              dense
-            >
-              <q-tooltip>
-                Setting is overridden by alert template:
-                {{ props.row.alert_template.name }}
-              </q-tooltip>
-            </q-checkbox>
-
-            <q-checkbox
-              v-else
-              dense
-              @update:model-value="
-                overdueAlert('email', props.row, props.row.overdue_email_alert)
-              "
-              v-model="props.row.overdue_email_alert"
-            >
-              <q-tooltip>Send an email alert when agent is overdue</q-tooltip>
-            </q-checkbox>
-          </q-td>
-          <q-td>
-            <q-checkbox
-              v-if="
-                props.row.alert_template &&
-                props.row.alert_template.always_alert !== null
-              "
-              v-model="props.row.alert_template.always_alert"
-              disable
-              dense
-            >
-              <q-tooltip>
-                Setting is overridden by alert template:
-                {{ props.row.alert_template.name }}
-              </q-tooltip>
-            </q-checkbox>
-
-            <q-checkbox
-              v-else
-              dense
-              @update:model-value="
-                overdueAlert(
-                  'dashboard',
-                  props.row,
-                  props.row.overdue_dashboard_alert,
-                )
-              "
-              v-model="props.row.overdue_dashboard_alert"
-            >
-              <q-tooltip
-                >Show a dashboard alert when agent is overdue</q-tooltip
-              >
-            </q-checkbox>
           </q-td>
 
           <q-td key="plat" :props="props">
@@ -291,10 +227,7 @@
             />
           </q-td>
           <q-td key="leased" :props="props">
-            <LeaseRemaining
-              v-if="props.row.leased"
-              :asset="props.row"
-            />
+            <LeaseRemaining v-if="props.row.leased" :asset="props.row" />
           </q-td>
           <q-td key="last_seen" :props="props">{{
             formatDate(props.row.last_seen)
@@ -326,7 +259,6 @@ import LeaseRemaining from "@/components/agents/LeaseRemaining.vue";
 import { useVisibleAgentStatus } from "@/composables/visibleAgentStatus";
 import { runURLAction } from "@/api/core";
 import { runTakeControl, runRemoteBackground } from "@/api/agents";
-import { capitalize } from "@vue/shared";
 
 export default {
   name: "AgentTable",
@@ -351,9 +283,14 @@ export default {
         descending: false,
       },
       columnFilters: {},
+      bulkCheckedRows: [],
     };
   },
   methods: {
+    toggleMatchingAssets() {
+      this.bulkCheckedRows =
+        this.bulkHeaderValue === true ? [] : [...this.bulkRows];
+    },
     setColumnFilter(name, rule) {
       if (rule) this.columnFilters[name] = rule;
       else delete this.columnFilters[name];
@@ -480,31 +417,6 @@ export default {
       this.$store.commit("setActiveRow", agent_id);
       this.$store.commit("setAgentPlatform", agentPlatform);
     },
-    overdueAlert(category, agent, alert_action) {
-      let db_field = "";
-      if (category === "email") db_field = "overdue_email_alert";
-      else if (category === "text") db_field = "overdue_text_alert";
-      else if (category === "dashboard") db_field = "overdue_dashboard_alert";
-
-      const action = !alert_action ? "enabled" : "disabled";
-      const data = {
-        [db_field]: !alert_action,
-      };
-      const alertColor = !alert_action
-        ? this.dash_positive_color
-        : this.dash_info_color;
-      this.$axios.put(`/agents/${agent.agent_id}/`, data).then(() => {
-        this.$q.notify({
-          color: alertColor,
-          textColor: "black",
-          icon: "fas fa-check-circle",
-          message: `${capitalize(category)} alerts will now be ${action} when ${
-            agent.hostname
-          } is overdue.`,
-          timeout: 5000,
-        });
-      });
-    },
     connectivityLabel(status) {
       if (status === "online") return "Online";
       if (status === "overdue") return "Offline (overdue)";
@@ -541,6 +453,14 @@ export default {
     },
   },
   watch: {
+    selectedMatchingRows(rows) {
+      if (rows.length !== this.bulkCheckedRows.length)
+        this.bulkCheckedRows = rows;
+      this.$store.commit(
+        "setBulkAgentIds",
+        rows.map(({ agent_id }) => agent_id),
+      );
+    },
     hasLiveFilter: {
       immediate: true,
       handler(active) {
@@ -548,7 +468,25 @@ export default {
       },
     },
   },
+  beforeUnmount() {
+    this.$store.commit("setBulkAgentIds", []);
+  },
   computed: {
+    bulkRows() {
+      return this.assetGrid?.filteredSortedRows ?? [];
+    },
+    selectedMatchingRows() {
+      if (!this.bulkCheckedRows.length) return [];
+      const matching = new Set(this.bulkRows.map(({ agent_id }) => agent_id));
+      return this.bulkCheckedRows.filter(({ agent_id }) =>
+        matching.has(agent_id),
+      );
+    },
+    bulkHeaderValue() {
+      const selected = this.selectedMatchingRows.length;
+      if (!selected) return false;
+      return selected === this.bulkRows.length ? true : null;
+    },
     tableFilter() {
       const predicates = this.columns
         .filter(({ name }) => this.columnFilters[name])

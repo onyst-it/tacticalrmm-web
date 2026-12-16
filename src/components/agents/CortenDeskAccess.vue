@@ -75,7 +75,10 @@
         @click="confirmLink"
       />
       <q-btn
-        v-else-if="status.state === 'linked' || hasPassword"
+        v-else-if="
+          status.allow_cli_password_rotation &&
+          (status.state === 'linked' || hasPassword)
+        "
         outline
         dense
         no-caps
@@ -86,11 +89,19 @@
         @click="confirmRotation"
       />
       <q-btn
-        v-else-if="pending"
+        v-else-if="
+          status.state === 'sync_pending' ||
+          (status.state === 'apply_pending' &&
+            status.allow_cli_password_rotation)
+        "
         outline
         dense
         no-caps
-        label="Retry RD password rotation"
+        :label="
+          status.state === 'sync_pending'
+            ? 'Retry CortenDesk sync'
+            : 'Retry RD password rotation'
+        "
         icon="autorenew"
         :loading="busy"
         :disable="status.state === 'apply_pending' && !status.online"
@@ -125,16 +136,13 @@ const controller = new AbortController();
 const url = `agents/${encodeURIComponent(props.agentId)}/cortendesk/`;
 const config = { signal: controller.signal, skipGlobalErrorNotify: true };
 const hasPassword = computed(() => status.value?.state === "ready");
-const pending = computed(() =>
-  ["apply_pending", "sync_pending"].includes(status.value?.state),
-);
 const statusMessage = computed(
   () =>
     ({
       unlinked: "RustDesk link awaiting verification.",
-      linked: "RustDesk linked. The first password rotation is pending.",
-      apply_pending:
-        "Endpoint password change is unconfirmed. Retry to apply the same password.",
+      apply_pending: status.value?.allow_cli_password_rotation
+        ? "Endpoint password change is unconfirmed. Retry to apply the same password."
+        : "Endpoint password change is unconfirmed. Enable CLI rotation to retry.",
       sync_pending:
         "Endpoint password updated. CortenDesk address book sync is pending.",
       scope_changed:
@@ -202,7 +210,7 @@ function confirmRotation() {
     .dialog({
       title: "Roll RD Password",
       message:
-        "Set a new unattended password on this endpoint and update its CortenDesk address book?",
+        "Set a new unattended password and update its CortenDesk address book? Windows auditing or endpoint monitoring can record the password argument.",
       cancel: true,
     })
     .onOk(() => act("rotate"));

@@ -408,10 +408,21 @@ export default {
       });
     },
     showBulkAction(mode) {
+      const { agents, bulkAgentIds } = this.$store.state;
+      const selected = new Set(bulkAgentIds);
+      const platforms = [
+        ...new Set(
+          agents
+            .filter(({ agent_id }) => selected.has(agent_id))
+            .map(({ plat }) => plat),
+        ),
+      ];
       this.$q.dialog({
         component: BulkAction,
         componentProps: {
           mode: mode,
+          initialAgentIds: [...bulkAgentIds],
+          initialPlatform: platforms.length === 1 ? platforms[0] : undefined,
         },
       });
     },

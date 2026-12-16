@@ -13,6 +13,7 @@ export default function () {
         treeReady: false,
         selectedTree: "",
         selectedRow: null,
+        bulkAgentIds: [],
         agentPlatform: "windows",
         agentTableLoading: false,
         needrefresh: false,
@@ -73,6 +74,9 @@ export default function () {
       },
       setActiveRow(state, agent_id) {
         state.selectedRow = agent_id;
+      },
+      setBulkAgentIds(state, ids) {
+        state.bulkAgentIds = ids;
       },
       setAgentPlatform(state, agentPlatform) {
         state.agentPlatform = agentPlatform;

@@ -506,18 +506,6 @@ export default {
           sortable: true,
         },
         {
-          name: "smsalert",
-          align: "left",
-        },
-        {
-          name: "emailalert",
-          align: "left",
-        },
-        {
-          name: "dashboardalert",
-          align: "left",
-        },
-        {
           name: "plat",
           label: "",
           field: "plat",
@@ -635,11 +623,8 @@ export default {
       ],
       visibleColumns: [
         "agentstatus",
-        "smsalert",
         "plat",
         "mon-type",
-        "emailalert",
-        "dashboardalert",
         "checks-status",
         "client_name",
         "site_name",

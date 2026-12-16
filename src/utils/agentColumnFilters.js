@@ -10,40 +10,7 @@ const choice = (options) => ({
 });
 const field = (name, label, type, read) => ({ name, label, ...type, read });
 
-function alertColumn(label, icon, policy, setting) {
-  return {
-    label,
-    icon,
-    fields: [
-      field(
-        "enabled",
-        "Enabled",
-        boolean,
-        (row) => row.alert_template?.[policy] ?? row[setting],
-      ),
-    ],
-  };
-}
-
 export const agentFilterHeaders = {
-  smsalert: alertColumn(
-    "Overdue SMS Alert",
-    "phone_android",
-    "always_text",
-    "overdue_text_alert",
-  ),
-  emailalert: alertColumn(
-    "Overdue Email Alert",
-    "email",
-    "always_email",
-    "overdue_email_alert",
-  ),
-  dashboardalert: alertColumn(
-    "Overdue Dashboard Alert",
-    "notifications",
-    "always_alert",
-    "overdue_dashboard_alert",
-  ),
   plat: {
     label: "Platform",
     type: choice({ windows: "Windows", linux: "Linux", darwin: "macOS" }),

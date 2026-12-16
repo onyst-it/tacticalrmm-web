@@ -39,6 +39,14 @@
               icon="remove_red_eye"
               @click="showPolicyOverview"
             />
+            <q-btn
+              label="CortenDesk Deployment"
+              dense
+              flat
+              no-caps
+              icon="desktop_windows"
+              @click="showCortenDeskDeployment"
+            />
           </div>
           <div class="scroll" style="min-height: 35vh; max-height: 35vh">
             <q-table
@@ -321,6 +329,7 @@ import AlertTemplateAdd from "@/components/modals/alerts/AlertTemplateAdd.vue";
 import PolicyExclusions from "@/components/automation/modals/PolicyExclusions.vue";
 import PolicyChecksTab from "@/components/automation/PolicyChecksTab.vue";
 import PolicyAutomatedTasksTab from "@/components/automation/PolicyAutomatedTasksTab.vue";
+import CortenDeskDeployment from "@/components/automation/modals/CortenDeskDeployment.vue";
 
 export default {
   name: "AutomationManager",
@@ -391,6 +400,9 @@ export default {
     };
   },
   methods: {
+    showCortenDeskDeployment() {
+      this.$q.dialog({ component: CortenDeskDeployment });
+    },
     getPolicies() {
       this.$q.loading.show();
       this.$axios
