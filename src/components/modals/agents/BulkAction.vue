@@ -44,7 +44,7 @@
           />
           <tactical-dropdown
             v-else-if="state.target === 'agents'"
-            :rules="[(val) => !!val || '*Required']"
+            :rules="[(val) => val?.length > 0 || '*Required']"
             v-model="state.agents"
             :options="agentOptions"
             label="Select Agents"
@@ -313,6 +313,8 @@ export default defineComponent({
   emits: [...useDialogPluginComponent.emits],
   props: {
     mode: !String,
+    initialAgentIds: { type: Array, default: () => [] },
+    initialPlatform: String,
   },
   setup(props) {
     const shellOptions = computed(() => {
@@ -362,13 +364,24 @@ export default defineComponent({
     }
 
     // bulk action logic
+    agents.value = [...props.initialAgentIds];
     const state = reactive({
       mode: props.mode,
-      target: "client",
+      target: props.initialAgentIds.length ? "agents" : "client",
       monType: "all",
-      osType: "windows",
+      osType:
+        props.mode === "patch"
+          ? "windows"
+          : props.initialPlatform ||
+            (props.mode === "script" && props.initialAgentIds.length
+              ? "all"
+              : "windows"),
       cmd: "",
-      shell: "cmd",
+      shell:
+        props.mode === "command" &&
+        ["linux", "darwin"].includes(props.initialPlatform)
+          ? "/bin/bash"
+          : "cmd",
       custom_shell: null,
       custom_field: null,
       collector_all_output: false,
@@ -396,7 +409,7 @@ export default defineComponent({
       },
     );
 
-    plat.value = state.osType;
+    plat.value = state.osType === "all" ? undefined : state.osType;
 
     watch(
       () => state.osType,
