@@ -1,6 +1,14 @@
 <template>
   <span
-    v-if="remaining"
+    v-if="isIndefiniteLease(asset)"
+    tabindex="0"
+    aria-label="Indefinite lease (HaaS)"
+  >
+    ∞
+    <q-tooltip>Indefinite lease (HaaS)</q-tooltip>
+  </span>
+  <span
+    v-else-if="remaining"
     :class="{ 'lease-near-end': remaining.warning }"
     :aria-label="
       remaining.months + ' months remaining. Lease ends ' + remaining.date
@@ -13,11 +21,13 @@
 
 <script setup>
 import { computed, onMounted, onUnmounted, ref } from "vue";
-import { leaseRemaining } from "@/utils/lease";
+import { isIndefiniteLease, leaseRemaining } from "@/utils/lease";
 
-const props = defineProps({ endDate: String });
+const props = defineProps({ asset: { type: Object, required: true } });
 const today = ref(new Date());
-const remaining = computed(() => leaseRemaining(props.endDate, today.value));
+const remaining = computed(() =>
+  leaseRemaining(props.asset.lease_end_date, today.value),
+);
 let dateTimer;
 onMounted(() => {
   dateTimer = window.setInterval(() => {

@@ -97,6 +97,16 @@ test("typed filters preserve false and zero and validate input", () => {
   );
 });
 
+test("indefinite leases can be filtered without assigning a countdown", () => {
+  const column = { name: "leased" };
+  const indefinite = { leased: true, lease_term_months: null, lease_end_date: null };
+  const fixed = { leased: true, lease_term_months: 24, lease_end_date: "2027-02-01" };
+  assert.ok(matches(column, "indefinite", "eq", true, indefinite));
+  assert.ok(matches(column, "months", "empty", null, indefinite));
+  assert.equal(matches(column, "indefinite", "eq", true, fixed), false);
+  assert.equal(matches(column, "indefinite", "eq", true, { leased: false }), false);
+});
+
 test("administrator filter distinguishes reported false from missing telemetry", () => {
   const column = { name: "user" };
   const user = {

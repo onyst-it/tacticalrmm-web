@@ -1,4 +1,4 @@
-import { leaseRemaining } from "./lease.js";
+import { isIndefiniteLease, leaseRemaining } from "./lease.js";
 
 const text = { type: "text" };
 const boolean = { type: "boolean" };
@@ -150,6 +150,7 @@ export const agentFilterHeaders = {
   leased: {
     fields: [
       field("leased", "Leased", boolean, (row) => row.leased),
+      field("indefinite", "Indefinite (HaaS)", boolean, isIndefiniteLease),
       field("months", "Months remaining", number, (row) =>
         row.leased ? leaseRemaining(row.lease_end_date)?.months : null,
       ),

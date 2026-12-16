@@ -607,7 +607,7 @@ export default {
         {
           name: "leased",
           label: "Leased",
-          field: (row) => (row.leased ? row.lease_end_date : null),
+          field: (row) => (row.leased ? (row.lease_end_date ?? "") : null),
           sortable: true,
           align: "right",
         },

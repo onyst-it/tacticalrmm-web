@@ -9,6 +9,14 @@ function calendarMonthOffset(date, months) {
   return result;
 }
 
+export function isIndefiniteLease(asset) {
+  return (
+    asset.leased === true &&
+    asset.lease_term_months == null &&
+    asset.lease_end_date == null
+  );
+}
+
 export function leaseRemaining(endDate, now = new Date()) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(endDate ?? "")) return null;
   const [year, month, day] = endDate.split("-").map(Number);

@@ -65,7 +65,12 @@
                       stack-label
                     />
                     <q-checkbox v-model="agent.leased" label="Leased" />
-                    <template v-if="agent.leased">
+                    <q-checkbox
+                      v-if="agent.leased"
+                      v-model="indefiniteLease"
+                      label="Indefinite (HaaS)"
+                    />
+                    <template v-if="agent.leased && !indefiniteLease">
                       <q-input
                         v-model.number="agent.lease_term_months"
                         label="Lease term in months"
@@ -446,6 +451,7 @@ import PatchPolicyForm from "@/components/modals/agents/PatchPolicyForm.vue";
 import CustomField from "@/components/ui/CustomField.vue";
 import TacticalDropdown from "@/components/ui/TacticalDropdown.vue";
 import { capitalize } from "@/utils/format";
+import { isIndefiniteLease } from "@/utils/lease";
 
 export default {
   name: "EditAgent",
@@ -473,6 +479,7 @@ export default {
       customFields: [],
       custom_fields: {},
       agent: {},
+      indefiniteLease: false,
       monTypes: ["server", "workstation"],
       client_options: [],
       splitterModel: 25,
@@ -488,6 +495,7 @@ export default {
     getAgentInfo() {
       this.$axios.get(`/agents/${this.agent_id}/`).then((r) => {
         this.agent = { ...r.data, tag: r.data.tag ?? r.data.description ?? "" };
+        this.indefiniteLease = isIndefiniteLease(this.agent);
         this.allTimezones = Object.freeze(r.data.all_timezones);
 
         // r.data.time_zone is the actual db column from the agent
@@ -581,13 +589,12 @@ export default {
       ];
 
       // create shallow copy so we don't break UI when save fails
+      const fixedLease = this.agent.leased && !this.indefiniteLease;
       const payload = {
         ...this.agent,
         warranty_expiration: this.agent.warranty_expiration || null,
-        lease_term_months: this.agent.leased
-          ? this.agent.lease_term_months
-          : null,
-        lease_end_date: this.agent.leased ? this.agent.lease_end_date : null,
+        lease_term_months: fixedLease ? this.agent.lease_term_months : null,
+        lease_end_date: fixedLease ? this.agent.lease_end_date : null,
       };
 
       for (const elem of toRemove) {

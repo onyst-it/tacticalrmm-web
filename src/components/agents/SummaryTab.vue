@@ -92,6 +92,7 @@
             summary.lease_term_months
           }}-month term)
         </div>
+        <div v-else-if="isIndefiniteLease(summary)">Indefinite lease (HaaS)</div>
         <q-list dense>
           <q-item>
             <q-item-section avatar>
@@ -259,6 +260,7 @@ import {
   openAgentWindow,
 } from "@/api/agents";
 import { notifySuccess } from "@/utils/notify";
+import { isIndefiniteLease } from "@/utils/lease";
 import { fetchCustomFields } from "@/api/core";
 
 // ui imports
@@ -420,6 +422,7 @@ export default {
       store,
 
       // methods
+      isIndefiniteLease,
       getSummary,
       refreshSummary,
       diskBarColor,

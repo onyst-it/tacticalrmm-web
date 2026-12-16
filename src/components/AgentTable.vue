@@ -293,7 +293,7 @@
           <q-td key="leased" :props="props">
             <LeaseRemaining
               v-if="props.row.leased"
-              :end-date="props.row.lease_end_date"
+              :asset="props.row"
             />
           </q-td>
           <q-td key="last_seen" :props="props">{{
