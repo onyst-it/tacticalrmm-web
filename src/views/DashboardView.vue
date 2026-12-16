@@ -578,7 +578,7 @@ export default {
         },
         {
           name: "user",
-          label: "Logged-In User",
+          label: "User",
           field: "logged_username",
           sortable: true,
           align: "left",

@@ -10,7 +10,8 @@
       :table-style="{ 'max-height': tableHeight }"
       ref="assetGrid"
       :rows="agents"
-      :filter="search"
+      :filter="tableFilter"
+      :no-results-label="'No agents match the current filters'"
       :filter-method="filterTable"
       :columns="columns"
       :visible-columns="visibleColumns"
@@ -23,64 +24,22 @@
       no-data-label="No Agents"
       :loading="agentTableLoading"
     >
-      <!-- header slots -->
-      <template v-slot:header-cell-smsalert="props">
-        <q-th auto-width :props="props">
-          <q-icon name="phone_android" size="1.5em">
-            <q-tooltip>{{ sms_overdue_text }}</q-tooltip>
-          </q-icon>
-        </q-th>
+      <template v-if="Object.keys(columnFilters).length" v-slot:top>
+        <q-space />
+        <q-btn
+          flat
+          dense
+          no-caps
+          label="Clear column filters"
+          @click="columnFilters = {}"
+        />
       </template>
-      <template v-slot:header-cell-emailalert="props">
-        <q-th auto-width :props="props">
-          <q-icon name="email" size="1.5em">
-            <q-tooltip>{{ email_overdue_text }}</q-tooltip>
-          </q-icon>
-        </q-th>
-      </template>
-      <template v-slot:header-cell-dashboardalert="props">
-        <q-th auto-width :props="props">
-          <q-icon name="notifications" size="1.5em">
-            <q-tooltip>{{ dashboard_overdue_text }}</q-tooltip>
-          </q-icon>
-        </q-th>
-      </template>
-      <template v-slot:header-cell-plat="props">
-        <q-th auto-width :props="props"></q-th>
-      </template>
-      <template v-slot:header-cell-mon-type="props">
-        <q-th auto-width :props="props"></q-th>
-      </template>
-      <template v-slot:header-cell-checks-status="props">
-        <q-th :props="props">
-          <q-icon name="fas fa-check-double" size="1.2em">
-            <q-tooltip>Checks Status</q-tooltip>
-          </q-icon>
-        </q-th>
-      </template>
-      <template v-slot:header-cell-patchespending="props">
-        <q-th auto-width :props="props">
-          <q-icon name="verified_user" size="1.5em">
-            <q-tooltip>Patches Pending</q-tooltip>
-          </q-icon>
-        </q-th>
-      </template>
-      <template v-slot:header-cell-pendingactions="props">
-        <q-th auto-width :props="props">
-          <q-icon name="far fa-clock" size="1.5em">
-            <q-tooltip>Pending Actions</q-tooltip>
-          </q-icon>
-        </q-th>
-      </template>
-      <template v-slot:header-cell-agentstatus="props">
-        <q-th auto-width :props="props">Status</q-th>
-      </template>
-      <template v-slot:header-cell-needs_reboot="props">
-        <q-th auto-width :props="props">
-          <q-icon name="fas fa-power-off" size="1.2em">
-            <q-tooltip>Reboot</q-tooltip>
-          </q-icon>
-        </q-th>
+      <template v-slot:header-cell="scope">
+        <AgentColumnHeader
+          :scope="scope"
+          :rule="columnFilters[scope.col.name]"
+          @change-filter="setColumnFilter(scope.col.name, $event)"
+        />
       </template>
       <!-- body slots -->
       <template v-slot:body="props">
@@ -131,7 +90,7 @@
               "
               v-model="props.row.overdue_text_alert"
             >
-              <q-tooltip>{{ sms_overdue_text }}</q-tooltip>
+              <q-tooltip>Send a SMS alert when agent is overdue</q-tooltip>
             </q-checkbox>
           </q-td>
           <q-td>
@@ -158,7 +117,7 @@
               "
               v-model="props.row.overdue_email_alert"
             >
-              <q-tooltip>{{ email_overdue_text }}</q-tooltip>
+              <q-tooltip>Send an email alert when agent is overdue</q-tooltip>
             </q-checkbox>
           </q-td>
           <q-td>
@@ -189,7 +148,9 @@
               "
               v-model="props.row.overdue_dashboard_alert"
             >
-              <q-tooltip>{{ dashboard_overdue_text }}</q-tooltip>
+              <q-tooltip
+                >Show a dashboard alert when agent is overdue</q-tooltip
+              >
             </q-checkbox>
           </q-td>
 
@@ -289,10 +250,7 @@
             props.row.operating_system
           }}</q-td>
           <q-td key="user" :props="props">
-            <span class="text-italic" v-if="props.row.italic">{{
-              props.row.logged_username
-            }}</span>
-            <span v-else>{{ props.row.logged_username }}</span>
+            <AgentUserCell :row="props.row" />
           </q-td>
           <q-td :props="props" key="patchespending">
             <q-icon
@@ -359,6 +317,9 @@ import { mapState } from "vuex";
 import { date } from "quasar";
 import EditAgent from "@/components/modals/agents/EditAgent.vue";
 import PendingActions from "@/components/logs/PendingActions.vue";
+import { compileAgentColumnFilter } from "@/utils/agentColumnFilters";
+import AgentUserCell from "@/components/agents/AgentUserCell.vue";
+import AgentColumnHeader from "@/components/agents/AgentColumnHeader.vue";
 import AgentActionMenu from "@/components/agents/AgentActionMenu.vue";
 import BatteryStatusCell from "@/components/agents/BatteryStatusCell.vue";
 import LeaseRemaining from "@/components/agents/LeaseRemaining.vue";
@@ -371,6 +332,8 @@ export default {
   name: "AgentTable",
   components: {
     AgentActionMenu,
+    AgentColumnHeader,
+    AgentUserCell,
     BatteryStatusCell,
     LeaseRemaining,
   },
@@ -387,13 +350,21 @@ export default {
         sortBy: "hostname",
         descending: false,
       },
-      dashboard_overdue_text: "Show a dashboard alert when agent is overdue",
-      email_overdue_text: "Send an email alert when agent is overdue",
-      sms_overdue_text: "Send a SMS alert when agent is overdue",
+      columnFilters: {},
     };
   },
   methods: {
-    filterTable(rows, terms, cols, cellValue) {
+    setColumnFilter(name, rule) {
+      if (rule) this.columnFilters[name] = rule;
+      else delete this.columnFilters[name];
+    },
+    filterTable(rows, { terms, predicates }, cols, cellValue) {
+      if (predicates.length) {
+        rows = rows.filter((row) =>
+          predicates.every((matches) => matches(row)),
+        );
+      }
+      if (!terms) return rows;
       const hiddenFields = [
         "version",
         "operating_system",
@@ -569,7 +540,35 @@ export default {
         });
     },
   },
+  watch: {
+    hasLiveFilter: {
+      immediate: true,
+      handler(active) {
+        this.sampleFilteredAgents = active;
+      },
+    },
+  },
   computed: {
+    tableFilter() {
+      const predicates = this.columns
+        .filter(({ name }) => this.columnFilters[name])
+        .map((column) =>
+          compileAgentColumnFilter(column, this.columnFilters[column.name]),
+        );
+      return this.search || predicates.length
+        ? { terms: this.search, predicates }
+        : null;
+    },
+    hasLiveFilter() {
+      return (
+        ["agentstatus", "battery", "last_seen"].some(
+          (name) => this.columnFilters[name],
+        ) ||
+        /(?:^|\s)is:(?:online|offline|overdue|expired)(?:$|\s)/i.test(
+          this.search ?? "",
+        )
+      );
+    },
     ...mapState([
       "tableHeight",
       "dash_info_color",

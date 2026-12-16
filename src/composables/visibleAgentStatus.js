@@ -4,18 +4,38 @@ import { useStore } from "vuex";
 
 export function useVisibleAgentStatus(props) {
   const assetGrid = ref(null);
+  const sampleFilteredAgents = ref(false);
   const store = useStore();
   let range = { from: 0, to: 29 };
+  let nextFilteredAgent = 0;
   let inFlight;
   let timer;
 
   async function poll() {
     if (inFlight || document.hidden || !assetGrid.value) return;
     const sorted = assetGrid.value.filteredSortedRows ?? props.agents ?? [];
+    const limit = 100;
+    const start = Math.max(0, Math.min(range.from, sorted.length - 1));
     const ids = sorted
-      .slice(Math.max(0, range.from), range.to + 1)
-      .slice(0, 100)
+      .slice(start, Math.min(start + limit, range.to + 1))
       .map((agent) => agent.agent_id);
+
+    // A live filter must also watch excluded agents so they can rejoin the table.
+    if (sampleFilteredAgents.value && ids.length < limit) {
+      const visibleIds = new Set(sorted.map((agent) => agent.agent_id));
+      const excluded = (props.agents ?? []).filter(
+        (agent) => !visibleIds.has(agent.agent_id),
+      );
+      if (excluded.length) {
+        const count = Math.min(limit - ids.length, excluded.length);
+        for (let offset = 0; offset < count; offset++) {
+          ids.push(
+            excluded[(nextFilteredAgent + offset) % excluded.length].agent_id,
+          );
+        }
+        nextFilteredAgent = (nextFilteredAgent + count) % excluded.length;
+      }
+    }
     if (!ids.length) return;
 
     const controller = new AbortController();
@@ -56,5 +76,5 @@ export function useVisibleAgentStatus(props) {
     inFlight?.abort();
   });
 
-  return { assetGrid, setVisibleRange };
+  return { assetGrid, sampleFilteredAgents, setVisibleRange };
 }
