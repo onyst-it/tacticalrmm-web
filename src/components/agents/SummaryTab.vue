@@ -239,6 +239,11 @@
       </div>
       <div class="col-2"></div>
     </div>
+    <CortenDeskAccess
+      v-if="summary.agent_id === selectedAgent && summary.plat === 'windows'"
+      :key="selectedAgent"
+      :agent-id="selectedAgent"
+    />
     <AssetActivity
       v-if="summary.agent_id === selectedAgent"
       :agent-id="selectedAgent"
@@ -266,12 +271,14 @@ import { fetchCustomFields } from "@/api/core";
 // ui imports
 import AgentActionMenu from "@/components/agents/AgentActionMenu.vue";
 import AssetActivity from "@/components/agents/AssetActivity.vue";
+import CortenDeskAccess from "@/components/agents/CortenDeskAccess.vue";
 
 export default {
   name: "SummaryTab",
   components: {
     AgentActionMenu,
     AssetActivity,
+    CortenDeskAccess,
   },
   setup() {
     // vuex setup
