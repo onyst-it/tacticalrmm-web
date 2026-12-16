@@ -60,9 +60,8 @@ test("text operators support domain usernames and case-insensitive regex", () =>
 
 test("typed filters preserve false and zero and validate input", () => {
   assert.ok(
-    matches({ name: "smsalert" }, "enabled", "eq", false, {
-      alert_template: { always_text: false },
-      overdue_text_alert: true,
+    matches({ name: "needs_reboot" }, "value", "eq", false, {
+      needs_reboot: false,
     }),
   );
   assert.ok(

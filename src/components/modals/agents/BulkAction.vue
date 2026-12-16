@@ -9,7 +9,13 @@
         </q-btn>
       </q-bar>
       <q-form @submit.prevent="submit">
-        <q-card-section>
+        <q-card-section v-if="initialAgentIds.length">
+          {{ initialAgentIds.length }} assets selected
+          <span v-if="state.osType !== 'all'">
+            · Applies to the selected OS only
+          </span>
+        </q-card-section>
+        <q-card-section v-else>
           <p>Choose Target</p>
           <q-option-group
             v-model="state.target"
@@ -21,7 +27,7 @@
           />
         </q-card-section>
 
-        <q-card-section>
+        <q-card-section v-if="!initialAgentIds.length">
           <tactical-dropdown
             v-if="state.target === 'client'"
             :rules="[(val) => !!val || '*Required']"
@@ -312,7 +318,7 @@ export default defineComponent({
   components: { TacticalDropdown },
   emits: [...useDialogPluginComponent.emits],
   props: {
-    mode: !String,
+    mode: { type: String, required: true },
     initialAgentIds: { type: Array, default: () => [] },
     initialPlatform: String,
   },
@@ -459,9 +465,11 @@ export default defineComponent({
 
     // component lifecycle hooks
     onMounted(() => {
-      getAgentOptions();
-      getSiteOptions();
-      getClientOptions();
+      if (!props.initialAgentIds.length) {
+        getAgentOptions();
+        getSiteOptions();
+        getClientOptions();
+      }
       if (props.mode === "script") getScriptOptions();
     });
 

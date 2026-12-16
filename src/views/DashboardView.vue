@@ -259,6 +259,7 @@
                 <q-tab name="mixed" label="Mixed" />
               </q-tabs>
               <q-space />
+              <BulkAssetActions />
               <q-input
                 v-model="search"
                 style="width: 450px"
@@ -444,6 +445,7 @@ import mixins from "@/mixins/mixins";
 import { openURL } from "quasar";
 import { mapState } from "vuex";
 import FileBar from "@/components/FileBar.vue";
+import BulkAssetActions from "@/components/BulkAssetActions.vue";
 import AgentTable from "@/components/AgentTable.vue";
 import SubTableTabs from "@/components/SubTableTabs.vue";
 import PolicyAdd from "@/components/automation/modals/PolicyAdd.vue";
@@ -460,6 +462,7 @@ export default {
   name: "DashboardView",
   components: {
     FileBar,
+    BulkAssetActions,
     AgentTable,
     SubTableTabs,
     InstallAgent,

@@ -1,7 +1,7 @@
 {
   "name": "web",
   "version": "0.101.65",
-  "onystRevision": 3,
+  "onystRevision": 4,
   "private": true,
   "productName": "Tactical RMM",
   "scripts": {
