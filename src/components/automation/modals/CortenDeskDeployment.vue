@@ -28,6 +28,10 @@
                 : 'Unassigned. No endpoints will receive this deployment.'
             "
           />
+          <q-toggle
+            v-model="form.use_websocket"
+            label="Use secure WebSockets"
+          />
           <div class="row q-col-gutter-sm">
             <q-input
               class="col-12 col-sm-6"
@@ -54,6 +58,7 @@
               :rules="[required]"
             />
             <q-input
+              v-if="!form.use_websocket"
               class="col-4 col-sm-2"
               outlined
               dense
@@ -71,6 +76,7 @@
               :rules="[required]"
             />
             <q-input
+              v-if="!form.use_websocket"
               class="col-4 col-sm-2"
               outlined
               dense
