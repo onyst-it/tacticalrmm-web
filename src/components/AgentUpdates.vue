@@ -128,7 +128,9 @@
                     no-caps
                     dense
                     color="primary"
-                    :label="count(g) + ' endpoints'"
+                    :label="
+                      count(g) + (count(g) === 1 ? ' endpoint' : ' endpoints')
+                    "
                     @click="members(g)"
                   />
                 </td>
@@ -146,8 +148,9 @@
           </q-markup-table>
           <div class="muted q-mt-md">
             Latest tracks the newest verified release for each OS and
-            architecture. The hourly check runs at minute 35. Saving a change
-            re-evaluates affected endpoints immediately.
+            architecture. TRMM checks updates on reconnect, on a reported
+            version change, and when you save a policy. The hourly check at
+            minute 35 catches missed events.
           </div>
           <div v-if="!data.automatic" class="q-mt-sm text-warning">
             Check automatic self update in Global Settings → General and the
@@ -435,8 +438,9 @@
             Automatic updates are paused. This will save the policy only.
           </div>
           <div v-else class="muted">
-            Online changes are queued on save. Offline devices retry at the next
-            update cycle after coming online.
+            Online changes are queued on save. Offline devices are checked when
+            they reconnect. If a second update is needed, TRMM checks again
+            after 12 seconds to let the agent finish restarting.
           </div>
           <q-markup-table
             v-if="preview.changes.length"
