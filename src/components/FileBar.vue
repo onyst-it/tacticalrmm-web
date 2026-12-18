@@ -78,6 +78,9 @@
               <q-item clickable v-close-popup @click="showAutomationManager">
                 <q-item-section>Automation Manager</q-item-section>
               </q-item>
+              <q-item clickable v-close-popup @click="showAgentUpdates = true">
+                <q-item-section>Agent Updates</q-item-section>
+              </q-item>
               <!-- alerts manager -->
               <q-item clickable v-close-popup @click="showAlertsManager">
                 <q-item-section>Alerts Manager</q-item-section>
@@ -228,6 +231,9 @@
         </q-dialog>
       </div>
       <!-- Server Maintenance -->
+      <q-dialog v-model="showAgentUpdates">
+        <AgentUpdates />
+      </q-dialog>
       <q-dialog v-model="showServerMaintenance">
         <ServerMaintenance @close="showMaintenance = false" />
       </q-dialog>
@@ -252,6 +258,7 @@ import ScriptManager from "@/components/scripts/ScriptManager.vue";
 import EditCoreSettings from "@/components/modals/coresettings/EditCoreSettings.vue";
 import AlertsManager from "@/components/AlertsManager.vue";
 import AutomationManager from "@/components/automation/AutomationManager.vue";
+import AgentUpdates from "@/components/AgentUpdates.vue";
 import AdminManager from "@/components/AdminManager.vue";
 import InstallAgent from "@/components/modals/agents/InstallAgent.vue";
 import AuditManager from "@/components/logs/AuditManager.vue";
@@ -271,6 +278,7 @@ export default {
     EditCoreSettings,
     InstallAgent,
     AdminManager,
+    AgentUpdates,
     ServerMaintenance,
     CodeSign,
   },
@@ -280,6 +288,7 @@ export default {
       showUpdateAgentsModal: false,
       showEditCoreSettingsModal: false,
       showAdminManager: false,
+      showAgentUpdates: false,
       showInstallAgent: false,
       showCodeSign: false,
     };

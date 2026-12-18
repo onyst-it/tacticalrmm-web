@@ -1,36 +1,43 @@
 name: Build web
-
 on:
   push:
     tags:
       - "v*.*.*"
-
+permissions:
+  contents: read
 jobs:
   build:
     runs-on: ubuntu-latest
-    name: Build web
-
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          node-version: "20.20.2"
-
-      - run: touch env-config.js
-
-      - run: sudo npm install -g npm@11.14.0
-
-      - name: Install
-        run: npm install
-
-      - name: Build
-        run: npm run build
-
-      - name: Create tarball
-        run: tar -czvf trmm-web-${{github.ref_name}}.tar.gz dist/
-
-      - name: Release
-        uses: softprops/action-gh-release@v2
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
-          files: trmm-web-${{github.ref_name}}.tar.gz
+          node-version: "24"
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node --test test/*.test.mjs
+      - run: npm run build
+      - name: Package static dashboard without runtime configuration
+        run: |
+          test -s dist/index.html
+          test ! -e dist/env-config.js
+          grep -rl 'Quick override' dist/ >/dev/null
+          tar -czf "trmm-web-$GITHUB_REF_NAME.tar.gz" dist/
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: web
+          path: trmm-web-*.tar.gz
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: web
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --verify-tag --repo "$GITHUB_REPOSITORY" --title "TacticalRMM web $GITHUB_REF_NAME" --notes "Agent Updates management and version policy review" "trmm-web-$GITHUB_REF_NAME.tar.gz"
