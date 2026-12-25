@@ -92,7 +92,9 @@
             summary.lease_term_months
           }}-month term)
         </div>
-        <div v-else-if="isIndefiniteLease(summary)">Indefinite lease (HaaS)</div>
+        <div v-else-if="isIndefiniteLease(summary)">
+          Indefinite lease (HaaS)
+        </div>
         <q-list dense>
           <q-item>
             <q-item-section avatar>
@@ -239,6 +241,11 @@
       </div>
       <div class="col-2"></div>
     </div>
+    <WindowsOverview
+      v-if="summary.agent_id === selectedAgent && summary.plat === 'windows'"
+      :key="'security-' + selectedAgent"
+      :agent-id="selectedAgent"
+    />
     <CortenDeskAccess
       v-if="summary.agent_id === selectedAgent && summary.plat === 'windows'"
       :key="selectedAgent"
@@ -271,6 +278,7 @@ import { fetchCustomFields } from "@/api/core";
 // ui imports
 import AgentActionMenu from "@/components/agents/AgentActionMenu.vue";
 import AssetActivity from "@/components/agents/AssetActivity.vue";
+import WindowsOverview from "@/components/agents/WindowsOverview.vue";
 import CortenDeskAccess from "@/components/agents/CortenDeskAccess.vue";
 
 export default {
@@ -279,6 +287,7 @@ export default {
     AgentActionMenu,
     AssetActivity,
     CortenDeskAccess,
+    WindowsOverview,
   },
   setup() {
     // vuex setup
@@ -347,7 +356,11 @@ export default {
         if (
           definition &&
           !definition.hide_in_summary &&
-          customField.value?.length > 0
+          !/^(screenconnect guid|sc guid|onyst local admin pw|bitlocker keys)$/i.test(
+            definition.name.trim(),
+          ) &&
+          (typeof customField.value === "boolean" ||
+            customField.value?.length > 0)
         ) {
           ret.push({
             name: definition.name,

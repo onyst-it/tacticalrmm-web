@@ -237,16 +237,33 @@
           />
         </q-card-section>
 
-        <q-card-section v-show="false">
+        <q-card-section
+          v-if="mode === 'script' && !collector && !state.save_to_agent_note"
+        >
           <q-checkbox
-            v-model="state.offlineAgents"
-            label="Offline Agents (Run on next checkin)"
-          >
-            <q-tooltip
-              >If the agent is offline, a pending action will be created to run
-              on agent checkin</q-tooltip
-            >
-          </q-checkbox>
+            v-model="state.queue_when_online"
+            label="Queue for each endpoint when online · results in History"
+          />
+          <div v-if="state.queue_when_online" class="row q-gutter-sm">
+            <q-input
+              outlined
+              dense
+              type="number"
+              min="0"
+              max="8760"
+              v-model.number="state.expires_hours"
+              label="Expiry in hours (0 = none)"
+            />
+            <q-input
+              outlined
+              dense
+              type="number"
+              min="0"
+              max="10"
+              v-model.number="state.preflight_retries"
+              label="Connection retries"
+            />
+          </div>
         </q-card-section>
 
         <q-card-actions align="right">
@@ -393,7 +410,9 @@ export default defineComponent({
       collector_all_output: false,
       save_to_agent_note: false,
       patchMode: "scan",
-      offlineAgents: false,
+      queue_when_online: false,
+      expires_hours: 168,
+      preflight_retries: 3,
       client,
       site,
       agents,
@@ -439,6 +458,8 @@ export default defineComponent({
       loading.value = true;
 
       try {
+        if (collector.value || state.save_to_agent_note)
+          state.queue_when_online = false;
         const data = await runBulkAction(state);
         notifySuccess(data);
         onDialogHide();

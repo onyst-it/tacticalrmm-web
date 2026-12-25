@@ -98,6 +98,26 @@
             dense
           />
         </q-card-section>
+        <q-card-section v-if="state.output === 'queue'" class="row q-gutter-sm">
+          <q-input
+            dense
+            outlined
+            type="number"
+            min="0"
+            max="8760"
+            label="Expiry in hours (0 = none)"
+            v-model.number="state.expires_hours"
+          />
+          <q-input
+            dense
+            outlined
+            type="number"
+            min="0"
+            max="10"
+            label="Connection retries"
+            v-model.number="state.preflight_retries"
+          />
+        </q-card-section>
         <q-card-section v-if="state.output === 'email'">
           <div class="q-gutter-sm">
             <q-radio
@@ -149,7 +169,7 @@
             <q-tooltip>{{ runAsUserToolTip }}</q-tooltip>
           </q-checkbox>
           <q-checkbox
-            v-if="!hosted"
+            v-if="!hosted && state.output !== 'queue'"
             :disable="!server_scripts_enabled"
             v-model="state.run_on_server"
             label="Run On Server"
@@ -271,6 +291,7 @@ const server_scripts_enabled = computed(
 const outputOptions = [
   { label: "Wait for Output", value: "wait" },
   { label: "Fire and Forget", value: "forget" },
+  { label: "Queue when online · results in History", value: "queue" },
   { label: "Email results", value: "email" },
   { label: "Save results to Custom Field", value: "collector" },
   { label: "Save results to Agent Notes", value: "note" },
@@ -307,6 +328,8 @@ const { customFieldOptions } = useCustomFieldDropdown({ onMount: true });
 // main run script functionaity
 const state = ref({
   output: "wait",
+  expires_hours: 168,
+  preflight_retries: 3,
   emails: [],
   emailMode: "default",
   custom_field: null,
@@ -327,9 +350,18 @@ async function sendScript() {
   ret.value = null;
   loading.value = true;
 
-  ret.value = await runScript(props.agent.agent_id, state.value);
-  loading.value = false;
-  if (state.value.output === "forget") {
+  const queue = state.value.output === "queue" && !state.value.run_on_server;
+  try {
+    ret.value = await runScript(
+      props.agent.agent_id,
+      queue
+        ? { ...state.value, custom_field: null, queue_when_online: true }
+        : state.value,
+    );
+  } finally {
+    loading.value = false;
+  }
+  if (state.value.output === "forget" || queue) {
     onDialogHide();
     if (ret.value) notifySuccess(ret.value);
   }

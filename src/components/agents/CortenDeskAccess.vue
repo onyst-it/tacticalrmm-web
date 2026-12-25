@@ -59,6 +59,13 @@
         ><q-tooltip>Copy RD password</q-tooltip></q-btn
       >
     </div>
+    <div v-if="hasPassword && status.operator" class="text-caption">
+      {{
+        status.rotation_due
+          ? "Rotation due " + new Date(status.rotation_due).toLocaleString()
+          : "Revealing or copying schedules rotation in 24 hours."
+      }}
+    </div>
     <div v-if="statusMessage" class="q-mt-xs" role="status">
       {{ statusMessage }}
     </div>
@@ -231,12 +238,14 @@ async function usePassword(copy) {
   message.value = "";
   clearPassword();
   try {
-    const { data } = await axios.post(
+    const { data, headers } = await axios.post(
       `${url}action/`,
       { action: "reveal" },
       config,
     );
     if (controller.signal.aborted) return;
+    if (headers["x-rotation-due"])
+      status.value.rotation_due = headers["x-rotation-due"];
     if (copy) {
       await copyToClipboard(data.password);
       message.value = "RustDesk password copied.";

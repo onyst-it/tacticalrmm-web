@@ -63,6 +63,8 @@
 <script setup>
 import { computed, ref, shallowRef, watch } from "vue";
 import { useStore } from "vuex";
+import axios from "axios";
+import { systemInfo } from "@/utils/windowsSystemInfo";
 import { fetchAgent } from "@/api/agents";
 import WmiDetail from "@/components/agents/WmiDetail.vue";
 import {
@@ -100,9 +102,19 @@ watch(
     loading.value = Boolean(agent && supported);
     if (!loading.value) return;
 
-    const details = await fetchAgent(agent);
+    const [details, status] = await Promise.all([
+      fetchAgent(agent),
+      axios
+        .get("agents/" + encodeURIComponent(agent) + "/windows-overview/", {
+          skipGlobalErrorNotify: true,
+        })
+        .then((r) => r.data)
+        .catch(() => null),
+    ]);
     if (!active) return;
-    inventory.value = indexAssetDetails(details?.wmi_detail);
+    inventory.value = indexAssetDetails(
+      details ? systemInfo(details, status) : undefined,
+    );
     loadFailed.value = !details;
     loading.value = false;
   },

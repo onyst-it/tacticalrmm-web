@@ -17,7 +17,20 @@ const sections = [
 ];
 
 export function indexAssetDetails(details) {
-  return sections.map(([name, label]) => {
+  const visible = details?.system_info
+    ? [
+        ["system_info", "System Information"],
+        ["os", "OS"],
+        ["hardware", "Hardware"],
+        ["storage", "Storage"],
+        ["bitlocker", "BitLocker & TPM"],
+        ["networking", "Networking"],
+        ["local_admins", "Local Administrators"],
+        ["antivirus", "Antivirus"],
+        ...sections.slice(1),
+      ]
+    : sections;
+  return visible.map(([name, label]) => {
     const records = details?.[name];
     const groups = (Array.isArray(records) ? records : []).map(
       (record, groupIndex) => {

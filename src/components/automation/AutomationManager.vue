@@ -40,6 +40,22 @@
               @click="showPolicyOverview"
             />
             <q-btn
+              label="Groups"
+              dense
+              flat
+              no-caps
+              icon="workspaces"
+              @click="showAutomation(false)"
+            />
+            <q-btn
+              label="Script queue"
+              dense
+              flat
+              no-caps
+              icon="schedule_send"
+              @click="showAutomation(true)"
+            />
+            <q-btn
               label="CortenDesk Deployment"
               dense
               flat
@@ -329,6 +345,7 @@ import AlertTemplateAdd from "@/components/modals/alerts/AlertTemplateAdd.vue";
 import PolicyExclusions from "@/components/automation/modals/PolicyExclusions.vue";
 import PolicyChecksTab from "@/components/automation/PolicyChecksTab.vue";
 import PolicyAutomatedTasksTab from "@/components/automation/PolicyAutomatedTasksTab.vue";
+import AutomationScope from "@/components/automation/modals/AutomationScope.vue";
 import CortenDeskDeployment from "@/components/automation/modals/CortenDeskDeployment.vue";
 
 export default {
@@ -400,6 +417,11 @@ export default {
     };
   },
   methods: {
+    showAutomation(queue) {
+      this.$q
+        .dialog({ component: AutomationScope, componentProps: { queue } })
+        .onDismiss(() => this.refresh());
+    },
     showCortenDeskDeployment() {
       this.$q.dialog({ component: CortenDeskDeployment });
     },
