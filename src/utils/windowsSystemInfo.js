@@ -1,5 +1,6 @@
 // Only index non-secret inventory. In particular, never pass recovery records,
 // envelopes, password responses or custom-field values into search.
+import { volumeLabel } from "./recoveryCoverage.js";
 const unknown = "Not reported";
 const display = (v) =>
   v === null || v === undefined || v === "" ? unknown : v;
@@ -71,7 +72,9 @@ export function systemInfo(agent, inventory = {}) {
   ];
   for (const v of report.volumes || [])
     tpms.push({
-      Volume: v.DriveLetter,
+      Volume: volumeLabel(v),
+      "Volume identifier": display(v.VolumeID),
+      "Recovery protector count": display(v.RecoveryProtectors?.length),
       "Protection status": display(
         ["Off", "On", "Unknown"][v.ProtectionStatus],
       ),

@@ -117,7 +117,7 @@
             dense
             flat
             no-caps
-            label="Add record"
+            label="Manual fallback"
             @click="addRecord"
           />
           <q-btn
@@ -131,6 +131,28 @@
             @click="keys.length ? clear() : selectKey('recovery')"
           />
         </div>
+        <div
+          v-if="status.operator"
+          class="q-my-sm"
+          aria-label="Hourly recovery coverage"
+        >
+          <div
+            v-for="(row, index) in coverageRows"
+            :key="index"
+            class="row justify-between q-gutter-x-sm"
+          >
+            <b class="volume-label">{{ row.label }}</b>
+            <span :class="row.attention ? 'text-warning' : ''">{{
+              row.state
+            }}</span>
+          </div>
+          <div v-if="!coverageRows.length" class="text-warning">
+            No volumes reported. Coverage is unknown.
+          </div>
+          <div class="text-caption">
+            {{ escrowNotice(report.escrow_status) }}
+          </div>
+        </div>
         <div class="records q-pa-sm" tabindex="0">
           <div v-if="status.recorded" class="text-caption">
             Updated {{ date(status.recorded) }}
@@ -140,7 +162,9 @@
             :key="item.id"
             class="q-my-sm"
           >
-            <div>{{ item.drive }} Drive · {{ item.id }}</div>
+            <div>
+              {{ item.drive || "Volume " + item.volume }} · {{ item.id }}
+            </div>
             <code>{{ keys[i] || "••••••••••••••••" }}</code>
             <q-btn
               v-if="keys[i]"
@@ -222,6 +246,7 @@
 import axios from "axios";
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { useQuasar, copyToClipboard } from "quasar";
+import { coverage, escrowNotice } from "@/utils/recoveryCoverage";
 
 const props = defineProps({ agentId: { type: String, required: true } });
 const q = useQuasar();
@@ -242,6 +267,9 @@ const url =
 const controller = new AbortController();
 const config = { signal: controller.signal, skipGlobalErrorNotify: true };
 const report = computed(() => status.value.report || {});
+const coverageRows = computed(() =>
+  coverage(report.value.volumes, status.value.records),
+);
 const drive = computed(() =>
   report.value.volumes?.find((v) => v.DriveLetter === "C:"),
 );
@@ -428,6 +456,9 @@ onBeforeUnmount(() => {
 });
 </script>
 <style scoped>
+.volume-label {
+  overflow-wrap: anywhere;
+}
 .windows-overview {
   border: 1px solid #8885;
   border-radius: 6px;
