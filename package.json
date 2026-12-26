@@ -1,12 +1,12 @@
 {
   "name": "web",
   "version": "0.101.65",
-  "onystRevision": 9,
+  "onystRevision": 10,
   "private": true,
   "productName": "Tactical RMM",
   "scripts": {
-    "serve": "quasar dev",
-    "build": "quasar build",
+    "serve": "node scripts/monaco.cjs && quasar dev",
+    "build": "node scripts/monaco.cjs && quasar build",
     "lint": "eslint --ext .js,.ts,.vue ./",
     "format": "prettier --write \"**/*.{js,ts,vue,,html,md,json}\" --ignore-path .gitignore"
   },

@@ -34,3 +34,4 @@ yarn-error.log*
 
 .env
 /public/env-config.js
+/public/onyst-editor-*/

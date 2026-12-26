@@ -250,36 +250,7 @@ import { notifyError, notifySuccess } from "@/utils/notify";
 // ui imports
 import TestScriptModal from "@/components/scripts/TestScriptModal.vue";
 import TacticalDropdown from "@/components/ui/TacticalDropdown.vue";
-import * as monaco from "monaco-editor";
-
-import jsonWorker from "monaco-editor/esm/vs/language/json/json.worker?worker";
-import cssWorker from "monaco-editor/esm/vs/language/css/css.worker?worker";
-import htmlWorker from "monaco-editor/esm/vs/language/html/html.worker?worker";
-import jsWorker from "monaco-editor/esm/vs/language/typescript/ts.worker?worker";
-import editorWorker from "monaco-editor/esm/vs/editor/editor.worker?worker";
-
-// https://github.com/microsoft/monaco-editor/issues/4045#issuecomment-1723787448
-self.MonacoEnvironment = {
-  getWorker: function (workerId, label) {
-    switch (label) {
-      case "json":
-        return new jsonWorker();
-      case "css":
-      case "scss":
-      case "less":
-        return new cssWorker();
-      case "html":
-      case "handlebars":
-      case "razor":
-        return new htmlWorker();
-      case "typescript":
-      case "javascript":
-        return new jsWorker();
-      default:
-        return new editorWorker();
-    }
-  },
-};
+import monaco from "@/utils/scriptEditor";
 
 // types
 import type { Script } from "@/types/scripts";
