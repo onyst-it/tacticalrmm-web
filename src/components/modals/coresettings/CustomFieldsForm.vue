@@ -147,6 +147,17 @@
             v-model="localField.hide_in_summary"
             color="green"
           />
+          <div v-if="localField.model === 'agent'" class="q-mt-sm">
+            <q-toggle
+              label="Allow PowerShell writeback"
+              v-model="localField.allow_agent_write"
+              color="green"
+            />
+            <div class="text-caption q-px-sm">
+              Allows each enrolled Windows agent to update its own value.
+              Keep this off for secrets and fields used by automation groups.
+            </div>
+          </div>
         </q-card-section>
         <q-card-actions align="right">
           <q-btn flat label="Cancel" v-close-popup />
@@ -178,6 +189,7 @@ export default {
         default_values_multiple: [],
         hide_in_ui: false,
         hide_in_summary: false,
+        allow_agent_write: false,
       },
       modelOptions: [
         { label: "Client", value: "client" },
@@ -217,6 +229,9 @@ export default {
 
       let data = {
         ...this.localField,
+        allow_agent_write:
+          this.localField.model === "agent" &&
+          !!this.localField.allow_agent_write,
       };
 
       if (this.editing) {

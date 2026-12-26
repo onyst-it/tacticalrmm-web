@@ -4,6 +4,7 @@ export interface CustomField {
   name: string;
   type: string;
   required: boolean;
+  allow_agent_write?: boolean;
   default_value: string | boolean | number | string[];
 }
 

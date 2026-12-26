@@ -48,6 +48,16 @@
         <!-- name -->
         <q-td>
           {{ props.row.name }}
+          <q-icon
+            v-if="props.row.model === 'agent' && props.row.allow_agent_write"
+            name="terminal"
+            color="primary"
+            size="16px"
+            class="q-ml-xs"
+            aria-label="PowerShell writeback enabled"
+          >
+            <q-tooltip>PowerShell writeback enabled</q-tooltip>
+          </q-icon>
           <q-tooltip :delay="600">ID: {{ props.row.id }}</q-tooltip>
         </q-td>
         <!-- type -->
