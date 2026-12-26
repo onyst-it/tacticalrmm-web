@@ -52,7 +52,11 @@
                 @click="password ? clear() : selectKey('admin')"
               />
               <q-btn
-                v-if="status.operator && status.state === 'unmanaged'"
+                v-if="
+                  status.operator &&
+                  status.state === 'unmanaged' &&
+                  report.admin_rotation_enabled
+                "
                 flat
                 dense
                 no-caps
@@ -218,6 +222,7 @@
             dense
           />
           <q-file
+            v-if="!status.managed"
             v-model="publicFile"
             accept=".pem"
             label="Dedicated recovery public key (SPKI PEM)"
@@ -225,8 +230,8 @@
             dense
           />
           <span class="text-caption"
-            >Only the sealed record is sent. Keep your matching private key
-            outside TRMM.</span
+            >Only the encrypted record is sent. Check the drive and protector ID
+            first.</span
           >
           <div role="alert">{{ entryError }}</div>
         </q-card-section>
@@ -287,9 +292,13 @@ const driveStatus = computed(
 const date = (value) => new Date(value).toLocaleString();
 const flag = (value) =>
   value === true ? "True" : value === false ? "False" : "Unknown";
+import { browserRecipient, checkRecords } from "@/utils/browserRecipient";
 const adminStatus = computed(() => {
   const s = status.value;
+  if (s.relogin) return "Sign out and sign in with TRMM 2FA to unlock";
   if (!s.operator) return "Restricted";
+  if (s.state === "unmanaged" && !s.report?.admin_rotation_enabled)
+    return "Awaiting endpoint enrollment";
   if (s.state === "unmanaged") return "Not enrolled";
   if (!["idle", "ack"].includes(s.state))
     return "Pending endpoint confirmation";
@@ -344,6 +353,7 @@ function initialize() {
 }
 function selectKey(what) {
   clear();
+  if (status.value.managed) return unlock(what);
   purpose = what;
   q.dialog({
     title: "Unlock protected record",
@@ -372,18 +382,23 @@ function algorithm(label) {
   return { name: "RSA-OAEP", label: new TextEncoder().encode(label) };
 }
 async function unlock(event) {
-  const f = event.target.files?.[0];
-  event.target.value = "";
-  if (!f || busy.value) return;
+  if (busy.value) return;
+  const managed = typeof event === "string";
+  const f = managed ? null : event.target.files?.[0];
+  if (!managed) event.target.value = "";
+  if (!managed && !f) return;
   busy.value = true;
-  const admin = purpose === "admin";
+  const admin = (managed ? event : purpose) === "admin";
   try {
-    const key = await importPEM(f, true);
+    const { key, recipient } = managed
+      ? await browserRecipient()
+      : { key: await importPEM(f, true) };
     const { data } = await axios.post(
       url,
-      { action: admin ? "reveal" : "recovery" },
+      { action: admin ? "reveal" : "recovery", recipient },
       config,
     );
+    if (!admin) checkRecords(status.value.records, data);
     const results = await Promise.all(
       (admin ? [data] : data).map(async (r) => {
         const label = admin
@@ -394,7 +409,8 @@ async function unlock(event) {
         );
       }),
     );
-    if (controller.signal.aborted || document.hidden) return;
+    if (controller.signal.aborted || document.hidden || !document.hasFocus())
+      return;
     if (admin) password.value = results[0];
     else keys.value = results;
     timer = setTimeout(clear, 20000);
@@ -419,7 +435,15 @@ async function storeRecord() {
       !/^\d{6}(-\d{6}){7}$/.test(value)
     )
       throw Error();
-    const key = await importPEM(publicFile.value, false);
+    const key = status.value.managed
+      ? await crypto.subtle.importKey(
+          "spki",
+          bytes(status.value.managed),
+          { name: "RSA-OAEP", hash: "SHA-256" },
+          false,
+          ["encrypt"],
+        )
+      : await importPEM(publicFile.value, false);
     const encrypted = await crypto.subtle.encrypt(
       algorithm("ONYST-bitlocker:" + props.agentId + ":" + id),
       key,

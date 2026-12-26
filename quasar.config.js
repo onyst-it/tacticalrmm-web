@@ -11,6 +11,7 @@
 const { mergeConfig } = require("vite");
 const { configure } = require("quasar/wrappers");
 const path = require("path");
+const { root: editorRoot } = require("./scripts/monaco-paths.cjs");
 require("dotenv").config();
 
 module.exports = configure(function (/* ctx */) {
@@ -66,6 +67,7 @@ module.exports = configure(function (/* ctx */) {
       // publicPath: '/',
       // analyze: true,
       env: {
+        EDITOR_ROOT: editorRoot,
         DEV_API: process.env.DEV_URL,
         PROD_API: process.env.PROD_URL,
         DOCKER_BUILD: process.env.DOCKER_BUILD,
@@ -82,6 +84,14 @@ module.exports = configure(function (/* ctx */) {
       /* eslint-disable quotes */
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
       extendViteConf(viteConf, { isServer, isClient }) {
+        viteConf.plugins.unshift({
+          name: "standalone-monaco",
+          enforce: "pre",
+          apply: "build",
+          resolveId(id) {
+            if (id === "monaco-editor") return { id: "/" + editorRoot + "/editor.js", external: true };
+          },
+        });
         viteConf.build = mergeConfig(viteConf.build, {
           chunkSizeWarningLimit: 1600,
           rollupOptions: {
