@@ -3,7 +3,7 @@ type: process
 universe: live
 status: verified
 verified_on: 2026-12-29
-revision: 0823d96e0c0720110bc45fcf81254943d60f00c5
+revision: 2bcda8f152de4fd8c17d38f2f57b231322c6078f
 consumes: [../objects/settings/build.md]
 produces: [../objects/settings/build.md]
 ---
@@ -29,11 +29,11 @@ The dashboard can compile even if editor workers are missing.
 ## If you change this
 
 - **Hits** Distribution contents, worker routes and packaging checks.
-- **Does not hit** Candidate creation does not activate a dashboard.
+- **Does not hit** The site checks the tested pair before activation.
 
 ## Surfaces
 
-Frontend CI and static asset consumers.
+Frontend CI, the master deployment service and static asset consumers.
 
 ## See
 
