@@ -1,5 +1,7 @@
 # Tactical RMM dashboard system map
 
+A push or merge to master approves the tested application pair for production. Force pushes and deletion of master are blocked, including for admins. Use a revert commit to undo a change. Follow the [master release process](processes/package.md) before changing packaging or deployment.
+
 An asset row is keyed by `agent_id`. The selected detail row, checked bulk rows and visible polling range are distinct. Assets searches one endpoint's hardware. Activity queries its history.
 
 | Question | Open |

@@ -3,8 +3,8 @@ type: object
 cluster: settings
 universe: live
 status: verified
-verified_on: 2026-12-29
-revision: 2bcda8f152de4fd8c17d38f2f57b231322c6078f
+verified_on: 2026-12-30
+revision: 9c309c3d1dfa842d9e63fa42caccb51853322975
 entity: package.json
 ---
 
@@ -31,10 +31,11 @@ Connects Monaco entry points, worker names and the CI archive.
 
 ## Surfaces
 
-The build emits static files. CI verifies the package.
+CI verifies the static bundle before publishing a master candidate. The independent backend release service pairs it with the current API, skips unchanged bytes and checks the site before activation. Confirm each served editor worker. A changed worker path may require a reviewed gateway update.
 
 ## See
 
+- [.github/workflows/frontend-linting.yml:61](../../../.github/workflows/frontend-linting.yml#L61)
 - [package.json:3](../../../package.json#L3)
 - [src/layouts/MainLayout.vue:279](../../../src/layouts/MainLayout.vue#L279)
 - [package.json:9](../../../package.json#L9)

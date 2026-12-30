@@ -20,7 +20,7 @@
 | Edit field opt-ins | [Custom field permissions](../objects/settings/fields.md) | Check new fields and a non-agent definition |
 | Edit a group or review a rollback | [Agent Updates dialog](../objects/settings/groups.md) → [Preview and apply a group](../processes/review.md) | Check stale preview rejection with a mocked response |
 | Configure CortenDesk | [CortenDesk policy form](../objects/settings/cortendesk.md) | Check an empty policy selection against a mock |
-| Change the displayed build or workers | [Dashboard package](../objects/settings/build.md) → [Build the dashboard candidate](../processes/package.md) | [check-build.cjs](../../scripts/check-build.cjs) |
+| Change dashboard packaging, the displayed build or workers | [Dashboard package](../objects/settings/build.md) → [Build the dashboard candidate](../processes/package.md) | [check-build.cjs](../../scripts/check-build.cjs) |
 
 ## Outputs
 

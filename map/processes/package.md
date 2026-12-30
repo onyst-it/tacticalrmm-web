@@ -2,8 +2,8 @@
 type: process
 universe: live
 status: verified
-verified_on: 2026-12-29
-revision: 2bcda8f152de4fd8c17d38f2f57b231322c6078f
+verified_on: 2026-12-30
+revision: 9c309c3d1dfa842d9e63fa42caccb51853322975
 consumes: [../objects/settings/build.md]
 produces: [../objects/settings/build.md]
 ---
@@ -25,6 +25,8 @@ The dashboard can compile even if editor workers are missing.
 3. Generate Monaco files before Quasar builds. [package.json:9](../../package.json#L9)
 4. Check each expected worker file. [scripts/check-build.cjs:7](../../scripts/check-build.cjs#L7)
 5. Archive the distribution without source files. [.github/workflows/frontend-linting.yml:34](../../.github/workflows/frontend-linting.yml#L34)
+6. Restrict publishing to the dashboard fork and a successful master push. [.github/workflows/frontend-linting.yml:46](../../.github/workflows/frontend-linting.yml#L46)
+7. Check a previous archive for the same commit or publish the commit-specific candidate. [.github/workflows/frontend-linting.yml:66](../../.github/workflows/frontend-linting.yml#L66)
 
 ## If you change this
 
