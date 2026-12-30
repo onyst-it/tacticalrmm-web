@@ -4,7 +4,7 @@ cluster: settings
 universe: live
 status: verified
 verified_on: 2026-12-29
-revision: 0823d96e0c0720110bc45fcf81254943d60f00c5
+revision: 2bcda8f152de4fd8c17d38f2f57b231322c6078f
 entity: package.json
 ---
 
