@@ -3,8 +3,8 @@ type: object
 cluster: settings
 universe: live
 status: verified
-verified_on: 2026-12-30
-revision: 9c309c3d1dfa842d9e63fa42caccb51853322975
+verified_on: 2027-01-01
+revision: 10b14bed8c6c9fc47ebe705f16b2c7110da53448
 entity: package.json
 ---
 
@@ -18,7 +18,7 @@ Editor workers must remain reachable from the same package that references them.
 
 ## Shape
 
-Package metadata supplies the release number. The build generates worker files and verifies the distribution before archiving.
+Package metadata supplies the release number. The build generates worker files and verifies the distribution before archiving. Static checks require the session cover, probe, deadline marker and compact navigation. Run the [browser scenarios](../fleet/mobile.md) to check behavior.
 
 ## Connected to
 
@@ -37,8 +37,10 @@ CI verifies the static bundle before publishing a master candidate. The independ
 
 - [.github/workflows/frontend-linting.yml:61](../../../.github/workflows/frontend-linting.yml#L61)
 - [package.json:3](../../../package.json#L3)
-- [src/layouts/MainLayout.vue:279](../../../src/layouts/MainLayout.vue#L279)
+- [src/layouts/MainLayout.vue:290](../../../src/layouts/MainLayout.vue#L290)
 - [package.json:9](../../../package.json#L9)
 - [scripts/monaco.cjs:17](../../../scripts/monaco.cjs#L17)
 - [scripts/check-build.cjs:7](../../../scripts/check-build.cjs#L7)
+- [scripts/check-build.cjs:8](../../../scripts/check-build.cjs#L8)
+- [scripts/check-build.cjs:12](../../../scripts/check-build.cjs#L12)
 - [.github/workflows/frontend-linting.yml:34](../../../.github/workflows/frontend-linting.yml#L34)

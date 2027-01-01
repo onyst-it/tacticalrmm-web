@@ -3,8 +3,8 @@ type: object
 cluster: fleet
 universe: live
 status: verified
-verified_on: 2026-12-29
-revision: 0823d96e0c0720110bc45fcf81254943d60f00c5
+verified_on: 2027-01-01
+revision: 10b14bed8c6c9fc47ebe705f16b2c7110da53448
 entity: src/components/AgentTable.vue
 ---
 
@@ -35,8 +35,8 @@ Operators check rows. The watcher publishes matching IDs.
 
 ## See
 
-- [src/components/AgentTable.vue:18](../../../src/components/AgentTable.vue#L18)
-- [src/components/AgentTable.vue:291](../../../src/components/AgentTable.vue#L291)
-- [src/components/AgentTable.vue:475](../../../src/components/AgentTable.vue#L475)
-- [src/components/AgentTable.vue:490](../../../src/components/AgentTable.vue#L490)
+- [src/components/AgentTable.vue:65](../../../src/components/AgentTable.vue#L65)
+- [src/components/AgentTable.vue:421](../../../src/components/AgentTable.vue#L421)
+- [src/components/AgentTable.vue:614](../../../src/components/AgentTable.vue#L614)
+- [src/components/AgentTable.vue:629](../../../src/components/AgentTable.vue#L629)
 - [src/utils/agentColumnFilters.js:228](../../../src/utils/agentColumnFilters.js#L228)

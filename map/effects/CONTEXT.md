@@ -12,6 +12,8 @@
 
 | Change | Cards to open | Focused check |
 | --- | --- | --- |
+| Change session or login behavior | [Dashboard session](../objects/fleet/session.md) | [check-session-mobile.cjs](../../scripts/check-session-mobile.cjs) and backend expiry tests |
+| Change phone and tablet layouts | [Mobile dashboard](../objects/fleet/mobile.md) and [filtered selection](../objects/fleet/grid.md) | [check-session-mobile.cjs](../../scripts/check-session-mobile.cjs) on the built dashboard |
 | Change column filtering or Select All | [Filtered asset selection](../objects/fleet/grid.md) → [Select all matching assets](../processes/select.md) → [Bulk action targets](../objects/fleet/bulk.md) | [agentColumnFilters.test.mjs](../../test/agentColumnFilters.test.mjs) |
 | Change the power cell or polling | [Visible status and battery](../objects/fleet/power.md) → [Refresh the visible fleet](../processes/poll.md) → [Filtered asset selection](../objects/fleet/grid.md) | Check a synthetic UPS, an excluded row and a hidden tab |
 | Search the Assets tab | [Hardware detail search](../objects/fleet/hardware.md) | [assetDetailsSearch.test.mjs](../../test/assetDetailsSearch.test.mjs) |

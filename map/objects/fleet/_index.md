@@ -5,5 +5,7 @@
 - [Bulk action targets](bulk.md) (verified)
 - [Filtered asset selection](grid.md) (verified)
 - [Hardware detail search](hardware.md) (verified)
+- [Mobile dashboard](mobile.md) (verified)
 - [Windows security panel](overview.md) (verified)
 - [Visible status and battery](power.md) (verified)
+- [Dashboard session](session.md) (verified)

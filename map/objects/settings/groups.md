@@ -3,8 +3,8 @@ type: object
 cluster: settings
 universe: live
 status: verified
-verified_on: 2026-12-29
-revision: 0823d96e0c0720110bc45fcf81254943d60f00c5
+verified_on: 2027-01-01
+revision: 10b14bed8c6c9fc47ebe705f16b2c7110da53448
 entity: src/components/FileBar.vue
 ---
 

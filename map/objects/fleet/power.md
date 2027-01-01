@@ -3,8 +3,8 @@ type: object
 cluster: fleet
 universe: live
 status: verified
-verified_on: 2026-12-29
-revision: 0823d96e0c0720110bc45fcf81254943d60f00c5
+verified_on: 2027-01-01
+revision: 10b14bed8c6c9fc47ebe705f16b2c7110da53448
 entity: src/composables/visibleAgentStatus.js
 ---
 
@@ -38,6 +38,6 @@ The composable reads the live API. The grid and accessible labels render results
 - [src/composables/visibleAgentStatus.js:14](../../../src/composables/visibleAgentStatus.js#L14)
 - [src/composables/visibleAgentStatus.js:24](../../../src/composables/visibleAgentStatus.js#L24)
 - [src/composables/visibleAgentStatus.js:45](../../../src/composables/visibleAgentStatus.js#L45)
-- [src/store/index.js:140](../../../src/store/index.js#L140)
+- [src/store/index.js:143](../../../src/store/index.js#L143)
 - [src/components/agents/BatteryStatusCell.vue:100](../../../src/components/agents/BatteryStatusCell.vue#L100)
 - [src/components/agents/BatteryStatusCell.vue:110](../../../src/components/agents/BatteryStatusCell.vue#L110)

@@ -2,8 +2,8 @@
 type: process
 universe: live
 status: verified
-verified_on: 2026-12-29
-revision: 0823d96e0c0720110bc45fcf81254943d60f00c5
+verified_on: 2027-01-01
+revision: 10b14bed8c6c9fc47ebe705f16b2c7110da53448
 consumes: [../objects/fleet/grid.md]
 produces: [../objects/fleet/bulk.md]
 ---
@@ -20,10 +20,10 @@ The filtered set can be larger than the viewport.
 
 ## Steps
 
-1. Compile column rules and combine them with search. [src/components/AgentTable.vue:490](../../src/components/AgentTable.vue#L490)
-2. Resolve matching rows independently of virtual scrolling. [src/components/AgentTable.vue:475](../../src/components/AgentTable.vue#L475)
-3. Toggle the complete matched set. [src/components/AgentTable.vue:291](../../src/components/AgentTable.vue#L291)
-4. Drop excluded IDs and commit the filtered selection. [src/components/AgentTable.vue:456](../../src/components/AgentTable.vue#L456)
+1. Compile column rules and combine them with search. [src/components/AgentTable.vue:629](../../src/components/AgentTable.vue#L629)
+2. Resolve matching rows independently of virtual scrolling. [src/components/AgentTable.vue:614](../../src/components/AgentTable.vue#L614)
+3. Toggle the complete matched set. [src/components/AgentTable.vue:421](../../src/components/AgentTable.vue#L421)
+4. Drop excluded IDs and commit the filtered selection. [src/components/AgentTable.vue:586](../../src/components/AgentTable.vue#L586)
 5. Snapshot targets for the dialog. [src/components/BulkAssetActions.vue:234](../../src/components/BulkAssetActions.vue#L234)
 6. Use those IDs for an authorized edit. [src/components/BulkAssetActions.vue:285](../../src/components/BulkAssetActions.vue#L285)
 
@@ -40,4 +40,4 @@ Asset table, Vuex store and bulk action dialog.
 
 [Filtered asset selection](../objects/fleet/grid.md), [Bulk action targets](../objects/fleet/bulk.md)
 
-Start at [src/components/AgentTable.vue:490](../../src/components/AgentTable.vue#L490).
+Start at [src/components/AgentTable.vue:629](../../src/components/AgentTable.vue#L629).
