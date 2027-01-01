@@ -70,11 +70,31 @@ test("loading and access errors never grant buttons or show a missing password a
   );
   assert.match(
     rotationStatus({ ...none, state: "unmanaged", reported: "now" }),
-    /not configured/,
+    /automatic setup/,
   );
   assert.match(rotationStatus({ ...none, state: "idle" }), /No confirmed/);
   assert.equal(
     rotationStatus({ ...none, state: "ack", due: "soon" }, String),
     "Rotation due soon",
   );
+});
+
+test("Windows automatic enrollment shows actionable status without local setup", () => {
+  const status = { operator: false, reported: "now", state: "unmanaged" };
+  for (const [admin_setup, expected] of [
+    ["missing", /missing/],
+    ["unsupported", /unavailable/],
+    ["disabled", /disabled/],
+    ["review", /identity/],
+    ["policy", /manager/],
+    ["vault", /vault/],
+    ["waiting", /confirm/],
+    ["ready", /Pending endpoint confirmation/],
+  ]) {
+    const state = admin_setup === "ready" ? "prepare" : "unmanaged";
+    assert.match(
+      rotationStatus({ ...status, state, report: { admin_setup } }),
+      expected,
+    );
+  }
 });
