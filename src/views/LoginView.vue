@@ -1,10 +1,8 @@
 <template>
   <q-layout>
     <q-page-container>
-      <q-page class="flex bg-image flex-center">
-        <q-card
-          v-bind:style="$q.screen.lt.sm ? { width: '80%' } : { width: '30%' }"
-        >
+      <q-page class="flex bg-image flex-center trmm-login">
+        <q-card style="width: min(100%, 410px)">
           <q-card-section>
             <div class="text-center q-pt-lg">
               <div class="col text-h4 ellipsis">Tactical RMM</div>
@@ -81,7 +79,7 @@
 
         <!-- 2 factor modal -->
         <q-dialog persistent v-model="prompt">
-          <q-card style="min-width: 400px">
+          <q-card style="width: min(100%, 400px)">
             <q-form ref="formToken" @submit.prevent="onSubmit">
               <q-card-section class="text-center text-h6"
                 >Two-Factor Token</q-card-section
@@ -162,12 +160,17 @@ async function checkCreds() {
 async function onSubmit() {
   try {
     await auth.login({ ...credentials, twofactor: twofactor.value });
-    if (auth.next) {
-      router.push(auth.next);
-      auth.next = null;
-    } else {
-      router.push({ name: "Dashboard" });
-    }
+    const next = auth.next;
+    auth.next = null;
+    const destination =
+      typeof next === "string" && /^\/(?![\/\\])/.test(next)
+        ? router.resolve(next)
+        : null;
+    await router.replace(
+      destination?.meta.requireAuth
+        ? destination.fullPath
+        : { name: "Dashboard" },
+    );
   } catch (err) {
     console.error(err);
   } finally {

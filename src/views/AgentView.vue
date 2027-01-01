@@ -1,5 +1,5 @@
 <template>
-  <q-page>
+  <q-page class="agent-page">
     <SummaryTab />
     <q-separator />
     <SubTableTabs
@@ -20,7 +20,7 @@
 
 <script>
 // composition imports
-import { defineComponent, ref, watch } from "vue";
+import { computed, defineComponent, watch } from "vue";
 import { useStore } from "vuex";
 import { useRoute } from "vue-router";
 import { useQuasar } from "quasar";
@@ -46,17 +46,23 @@ export default defineComponent({
     const route = useRoute();
     const $q = useQuasar();
 
-    const tabHeight = ref($q.screen.height - 309 - 50 - 36);
+    const tabHeight = computed(() =>
+      $q.screen.width <= 1100 || $q.screen.height < 540
+        ? Math.max(180, $q.screen.height - 150)
+        : $q.screen.height - 309 - 50 - 36,
+    );
 
     store.commit("setActiveRow", route.params.agent_id);
-    store.state.tabHeight = `${tabHeight.value}px`;
+    watch(tabHeight, (height) => store.commit("setCompactTabHeight", height), {
+      immediate: true,
+    });
 
     // watch for route change
     watch(
       () => route.params.agent_id,
       () => {
         store.commit("setActiveRow", route.params.agent_id);
-      }
+      },
     );
 
     return {

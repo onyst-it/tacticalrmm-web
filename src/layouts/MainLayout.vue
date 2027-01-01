@@ -1,5 +1,5 @@
 <template>
-  <q-layout view="hHh lpR fFf">
+  <q-layout view="hHh lpR fFf" class="trmm-shell">
     <q-header elevated class="bg-grey-9 text-white">
       <q-banner
         v-if="needRefresh"
@@ -42,12 +42,13 @@
           @click="$store.dispatch('reload')"
         />
       </q-banner>
-      <q-toolbar>
+      <q-toolbar class="trmm-toolbar">
         <q-btn
           dense
           flat
           @click="$store.dispatch('refreshDashboard')"
           icon="refresh"
+          aria-label="Refresh dashboard"
           v-if="$route.name === 'Dashboard'"
         />
         <q-btn
@@ -60,7 +61,7 @@
           <q-tooltip>Back to Dashboard</q-tooltip>
         </q-btn>
         <q-toolbar-title>
-          Tactical RMM
+          <span class="trmm-brand">Tactical RMM</span>
           <span
             v-if="currentTRMMVersion"
             class="text-overline q-ml-sm"
@@ -99,6 +100,7 @@
           class="q-mr-sm"
           checked-icon="nights_stay"
           unchecked-icon="wb_sunny"
+          aria-label="Dark mode"
         />
         <!-- web terminal button -->
         <q-btn
@@ -107,6 +109,7 @@
           dense
           flat
           @click="openWebTerm"
+          aria-label="Web terminal"
           class="q-mr-sm"
           style="font-size: 16px"
         />
@@ -173,7 +176,14 @@
 
         <AlertsIcon />
 
-        <q-btn-dropdown flat no-caps stretch :label="displayName || ''">
+        <q-btn-dropdown
+          flat
+          no-caps
+          stretch
+          aria-label="Account menu"
+          :icon="$q.screen.width < 760 ? 'account_circle' : undefined"
+          :label="$q.screen.width < 760 ? undefined : displayName || ''"
+        >
           <q-list>
             <q-item
               clickable
@@ -211,7 +221,7 @@
                 </q-list>
               </q-menu>
             </q-item>
-            <q-item to="/expired" exact>
+            <q-item clickable v-close-popup @click="signOut">
               <q-item-section>
                 <q-item-label>Logout</q-item-label>
               </q-item-section>
@@ -233,6 +243,7 @@ import { applyThemePreference } from "@/boot/theme";
 import { useStore } from "vuex";
 import { useDashboardStore } from "@/stores/dashboard";
 import { useAuthStore } from "@/stores/auth";
+import { signOut } from "@/boot/session";
 import { storeToRefs } from "pinia";
 import { resetTwoFactor } from "@/api/accounts";
 import { notifyError, notifySuccess } from "@/utils/notify";

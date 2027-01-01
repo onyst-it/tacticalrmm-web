@@ -5,7 +5,6 @@ import {
   createWebHashHistory,
 } from "vue-router";
 
-import { useAuthStore } from "@/stores/auth";
 import routes from "./routes";
 
 // useful for importing router outside of vue components
@@ -30,30 +29,6 @@ export default function (/* { store } */) {
     ),
   });
 
-  Router.beforeEach((to, from, next) => {
-    const auth = useAuthStore();
-
-    if (to.meta.requireAuth) {
-      if (!auth.loggedIn) {
-        auth.next = to.fullPath;
-        next({
-          name: "Login",
-        });
-      } else {
-        next();
-      }
-    } else if (to.meta.requiresVisitor) {
-      if (auth.loggedIn) {
-        next({
-          name: "Dashboard",
-        });
-      } else {
-        next();
-      }
-    } else {
-      next();
-    }
-  });
-
+  // The axios boot file registers the server-backed guard before initial navigation.
   return Router;
 }

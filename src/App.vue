@@ -100,3 +100,4 @@ a
 .min-width
   min-width: 0px !important
 </style>
+<style src="./css/responsive.css"></style>

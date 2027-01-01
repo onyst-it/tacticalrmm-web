@@ -1,6 +1,7 @@
 import axios from "axios";
 import { useAuthStore } from "@/stores/auth";
 import { Notify } from "quasar";
+import { installSession } from "./session";
 
 export const getBaseUrl = () => {
   if (process.env.NODE_ENV === "production") {
@@ -41,13 +42,14 @@ function rejectAxios(error) {
 export default function ({ app, router }) {
   app.config.globalProperties.$axios = axios;
   axios.defaults.withCredentials = true;
+  const session = installSession(router, useAuthStore(), getBaseUrl());
 
   axios.interceptors.request.use(
     function (config) {
       const auth = useAuthStore();
       config.baseURL = getBaseUrl();
       const token = auth.token;
-      if (token != null) {
+      if (token != null && !config.headers.Authorization) {
         config.headers.Authorization = `Token ${token}`;
       }
       return config;
@@ -68,10 +70,11 @@ export default function ({ app, router }) {
 
       const status = error.response?.status;
 
+      if (status === 401) {
+        session.rejected(error.config?.headers?.Authorization);
+        return rejectAxios(error);
+      }
       if (error.config?.skipGlobalErrorNotify) {
-        if (status === 401) {
-          router.push({ path: "/expired" });
-        }
         return Promise.reject(error);
       }
 
@@ -90,8 +93,6 @@ export default function ({ app, router }) {
 
       if (!error.response) {
         text = error.message;
-      } else if (status === 401) {
-        router.push({ path: "/expired" });
       } else if (status === 403) {
         // don't notify user if method is GET
         if (

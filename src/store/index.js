@@ -94,6 +94,9 @@ export default function () {
       SET_TOKEN_EXPIRED(state, action) {
         state.tokenExpired = action;
       },
+      setCompactTabHeight(state, val) {
+        state.tabHeight = val + "px";
+      },
       SET_SPLITTER(state, val) {
         // top toolbar is 50px. Filebar is 40px and agent filter tabs are 44px
         state.tableHeight = `${Screen.height - 50 - 40 - 78 - val}px`;

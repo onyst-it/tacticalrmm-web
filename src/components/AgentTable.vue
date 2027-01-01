@@ -1,5 +1,49 @@
 <template>
-  <div class="q-pa-none">
+  <div class="q-pa-none fleet-results">
+    <div v-if="compact" class="fleet-list-actions row items-center no-wrap">
+      <q-checkbox
+        v-if="cards"
+        dense
+        aria-label="Select all matching assets"
+        :model-value="bulkHeaderValue"
+        :disable="!bulkRows.length"
+        @update:model-value="toggleMatchingAssets"
+      />
+      <span class="text-caption"
+        >{{ bulkRows.length }}
+        {{ bulkRows.length === 1 ? "asset" : "assets" }}</span
+      >
+      <q-space />
+      <q-btn v-if="cards" flat dense no-caps icon="sort" label="Sort">
+        <q-menu auto-close>
+          <q-list>
+            <q-item
+              v-for="col in compactSortColumns"
+              :key="col.name"
+              clickable
+              :active="pagination.sortBy === col.name"
+              @click="assetGrid.sort(col.name)"
+            >
+              <q-item-section>{{ col.label || col.name }}</q-item-section>
+              <q-icon
+                v-if="pagination.sortBy === col.name"
+                :name="
+                  pagination.descending ? 'arrow_downward' : 'arrow_upward'
+                "
+              />
+            </q-item>
+          </q-list>
+        </q-menu>
+      </q-btn>
+      <q-btn
+        flat
+        dense
+        no-caps
+        :icon="cards ? 'view_column' : 'view_list'"
+        :label="cards ? 'Columns' : 'List'"
+        @click="showColumns = !showColumns"
+      />
+    </div>
     <q-table
       dense
       :table-class="{
@@ -7,6 +51,9 @@
         'table-bgcolor-dark': $q.dark.isActive,
       }"
       class="agents-tbl-sticky"
+      :class="{ 'fleet-card-list': cards }"
+      :hide-header="cards"
+      :virtual-scroll-item-size="cards ? 105 : 30"
       :table-style="{ 'max-height': tableHeight }"
       ref="assetGrid"
       :rows="agents"
@@ -58,11 +105,88 @@
       <!-- body slots -->
       <template v-slot:body="props">
         <q-tr
+          v-if="cards"
+          :props="props"
+          :class="rowSelectedClass(props.row.agent_id)"
+        >
+          <q-td colspan="100%" class="fleet-card-cell">
+            <div class="fleet-asset">
+              <q-checkbox
+                v-model="props.selected"
+                dense
+                :aria-label="'Select ' + props.row.hostname"
+              />
+              <button
+                class="fleet-asset-open"
+                type="button"
+                @click="openRow(props.row)"
+              >
+                <span class="fleet-asset-name">
+                  <span
+                    class="agent-connectivity"
+                    :class="{
+                      'agent-connectivity--on': props.row.status === 'online',
+                    }"
+                    :aria-label="connectivityLabel(props.row.status)"
+                  >
+                    {{ props.row.status === "online" ? "ON" : "OFF" }}
+                  </span>
+                  <strong>{{ props.row.hostname }}</strong>
+                </span>
+                <span
+                  >{{ props.row.client_name }} · {{ props.row.site_name }}</span
+                >
+                <span class="fleet-device-meta">
+                  <span
+                    v-if="props.row.logged_username"
+                    :class="{ 'text-italic': props.row.italic }"
+                  >
+                    {{ props.row.logged_username
+                    }}{{
+                      props.row.windows_user_context?.admin === true
+                        ? " (ADMIN)"
+                        : ""
+                    }}
+                  </span>
+                  <span v-if="props.row.tag || props.row.description">{{
+                    props.row.tag || props.row.description
+                  }}</span>
+                </span>
+                <span
+                  v-if="props.row.operating_system"
+                  class="fleet-device-meta"
+                  >{{ props.row.operating_system }}</span
+                >
+              </button>
+              <div class="fleet-asset-side">
+                <BatteryStatusCell
+                  :battery="props.row.battery_status"
+                  :make-model="props.row.make_model"
+                />
+                <LeaseRemaining v-if="props.row.leased" :asset="props.row" />
+              </div>
+              <q-btn
+                flat
+                round
+                dense
+                icon="more_vert"
+                :aria-label="'Actions for ' + props.row.hostname"
+                @click="agentRowSelected(props.row.agent_id, props.row.plat)"
+              >
+                <q-menu><AgentActionMenu :agent="props.row" /></q-menu>
+              </q-btn>
+            </div>
+          </q-td>
+        </q-tr>
+        <q-tr
+          v-else
           @contextmenu="agentRowSelected(props.row.agent_id, props.row.plat)"
           :props="props"
           :class="rowSelectedClass(props.row.agent_id)"
-          @click="agentRowSelected(props.row.agent_id, props.row.plat)"
-          @dblclick="rowDoubleClicked(props.row.agent_id, props.row.plat)"
+          @click="openRow(props.row)"
+          @dblclick="
+            !compact && rowDoubleClicked(props.row.agent_id, props.row.plat)
+          "
         >
           <q-menu context-menu>
             <AgentActionMenu :agent="props.row" />
@@ -269,7 +393,8 @@ export default {
     BatteryStatusCell,
     LeaseRemaining,
   },
-  props: ["agents", "columns", "search", "visibleColumns"],
+  props: ["agents", "columns", "search", "visibleColumns", "compact"],
+  emits: ["open-details"],
   setup(props) {
     return useVisibleAgentStatus(props);
   },
@@ -284,9 +409,14 @@ export default {
       },
       columnFilters: {},
       bulkCheckedRows: [],
+      showColumns: false,
     };
   },
   methods: {
+    openRow(row) {
+      this.agentRowSelected(row.agent_id, row.plat);
+      if (this.compact) this.$emit("open-details");
+    },
     toggleMatchingAssets() {
       this.bulkCheckedRows =
         this.bulkHeaderValue === true ? [] : [...this.bulkRows];
@@ -472,6 +602,15 @@ export default {
     this.$store.commit("setBulkAgentIds", []);
   },
   computed: {
+    cards() {
+      return this.compact && !this.showColumns;
+    },
+    compactSortColumns() {
+      return this.columns.filter(
+        (col) =>
+          col.sortable && col.label && this.visibleColumns.includes(col.name),
+      );
+    },
     bulkRows() {
       return this.assetGrid?.filteredSortedRows ?? [];
     },

@@ -8,7 +8,7 @@
       class="q-ma-md"
     />
   </div>
-  <div v-else-if="summary" class="q-pa-sm">
+  <div v-else-if="summary" class="q-pa-sm trmm-summary">
     <q-bar dense style="background-color: transparent">
       <q-btn
         dense

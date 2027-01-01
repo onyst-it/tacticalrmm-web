@@ -1,5 +1,5 @@
 <template>
-  <div class="q-pa-md">
+  <div class="q-pa-md trmm-setup">
     <div class="row">
       <div class="col"></div>
       <div class="col">

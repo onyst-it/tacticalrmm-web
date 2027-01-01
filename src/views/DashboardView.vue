@@ -1,7 +1,13 @@
 <template>
-  <q-page>
+  <q-page
+    class="fleet-page"
+    :class="{ 'fleet-compact': compact }"
+    :data-pane="mobilePane"
+  >
     <FileBar />
     <q-splitter
+      class="fleet-outer"
+      :disable="compact"
       v-model="clientTreeSplitter"
       :style="{ height: `${$q.screen.height - 50 - 40}px` }"
     >
@@ -59,7 +65,27 @@
                     </q-tooltip>
                   </div>
 
-                  <q-menu context-menu>
+                  <q-btn
+                    v-if="compact"
+                    flat
+                    round
+                    dense
+                    icon="more_vert"
+                    :aria-label="'Actions for ' + props.node.label"
+                    @click.stop="treeMenu = props.node.raw"
+                  />
+                  <q-menu
+                    :context-menu="!compact"
+                    :no-parent-event="compact"
+                    :model-value="
+                      compact ? treeMenu === props.node.raw : undefined
+                    "
+                    @update:model-value="
+                      (open) => {
+                        if (compact && !open) treeMenu = null;
+                      }
+                    "
+                  >
                     <q-list dense style="min-width: 200px">
                       <q-item
                         clickable
@@ -228,6 +254,8 @@
 
       <template v-slot:after>
         <q-splitter
+          class="fleet-inner"
+          :disable="compact"
           v-model="innerModel"
           reverse
           unit="px"
@@ -238,7 +266,7 @@
           emit-immediately
         >
           <template v-slot:before>
-            <div class="row">
+            <div class="row fleet-filters">
               <q-tabs
                 v-model="tab"
                 dense
@@ -268,7 +296,7 @@
                 outlined
                 clearable
                 @clear="clearFilter"
-                class="q-pr-md q-pb-xs"
+                class="q-pr-md q-pb-xs fleet-search"
               >
                 <template v-slot:prepend>
                   <q-icon name="search" color="primary" />
@@ -279,6 +307,7 @@
                     dense
                     flat
                     icon="filter_alt"
+                    aria-label="Filter assets"
                     :color="isFilteringTable ? 'green' : ''"
                   >
                     <q-menu>
@@ -412,6 +441,8 @@
               </q-input>
             </div>
             <AgentTable
+              :compact="compact"
+              @open-details="mobilePane = 'details'"
               :agents="filteredAgents"
               :columns="columns"
               :search="search"
@@ -427,11 +458,30 @@
             />
           </template>
           <template v-slot:after>
-            <SubTableTabs />
+            <SubTableTabs v-if="!compact || mobilePane === 'details'" />
           </template>
         </q-splitter>
       </template>
     </q-splitter>
+    <q-tabs
+      v-if="compact"
+      v-model="mobilePane"
+      dense
+      no-caps
+      align="justify"
+      active-color="primary"
+      class="fleet-nav"
+      aria-label="Dashboard panels"
+    >
+      <q-tab name="clients" icon="account_tree" label="Clients" />
+      <q-tab name="assets" icon="devices" label="Assets" />
+      <q-tab
+        name="details"
+        icon="info"
+        label="Details"
+        :disable="!selectedRow"
+      />
+    </q-tabs>
 
     <!-- install agent modal -->
     <q-dialog v-model="showInstallAgentModal" @hide="closeInstallAgent">
@@ -481,6 +531,8 @@ export default {
   mixins: [mixins],
   data() {
     return {
+      mobilePane: "assets",
+      treeMenu: null,
       showInstallAgentModal: false,
       sitePk: null,
       innerModel: (this.$q.screen.height - 82) / 2,
@@ -646,8 +698,18 @@ export default {
     };
   },
   watch: {
+    selectedRow(value) {
+      if (!value && this.mobilePane === "details") this.mobilePane = "assets";
+    },
+    "$q.screen.height"() {
+      this.resizePanels();
+    },
+    compact() {
+      this.treeMenu = null;
+      this.resizePanels();
+    },
     search(newVal) {
-      if (newVal === "") this.clearFilter();
+      if (!newVal) this.clearFilter();
       else if (newVal.length < this.filterTextLength) this.clearFilter();
     },
     selectedTree() {
@@ -658,10 +720,18 @@ export default {
     },
   },
   methods: {
+    resizePanels() {
+      const h = this.$q.screen.height;
+      this.innerModel = Math.min(Math.max(90, h - 210), this.innerModel);
+      this.$store.commit("SET_SPLITTER", this.innerModel);
+      if (this.compact)
+        this.$store.commit("setCompactTabHeight", Math.max(140, h - 195));
+    },
     getTree() {
       this.$store.dispatch("loadTree");
     },
     clearTreeSelected() {
+      this.mobilePane = "assets";
       if (this.clearSearchWhenSwitching) this.clearFilter();
       this.$store.dispatch("refreshDashboard", true);
     },
@@ -867,6 +937,12 @@ export default {
     },
   },
   computed: {
+    compact() {
+      return this.$q.screen.width <= 1100 || this.$q.screen.height < 540;
+    },
+    selectedRow() {
+      return this.$store.state.selectedRow;
+    },
     ...mapState({
       clientsTree: (state) => state.tree,
       treeReady: (state) => state.treeReady,
@@ -896,6 +972,7 @@ export default {
       },
       set(newVal) {
         this.$store.commit("setSelectedTree", newVal);
+        this.mobilePane = "assets";
         this.$store.commit("destroySubTable");
       },
     },
@@ -920,7 +997,7 @@ export default {
     this.getTree();
 
     // set initial value for agent table and agent tabs
-    this.$store.commit("SET_SPLITTER", this.innerModel);
+    this.resizePanels();
   },
 };
 </script>

@@ -32,7 +32,7 @@ export const useAuthStore = defineStore("auth", {
     token: useStorage("access_token", null),
     ssoLoginProvider: useStorage("sso_provider", null),
     provider_id: useStorage("provider_id", null),
-    next: useStorage("next", null),
+    next: null as string | null,
   }),
   getters: {
     loggedIn: (state) => {
@@ -49,6 +49,7 @@ export const useAuthStore = defineStore("auth", {
       const { data } = await axios.post("/v2/checkcreds/", credentials);
 
       if (!data.totp) {
+        localStorage.removeItem("dashboard_deadline");
         this.token = data.token;
         this.username = data.username;
         this.name = data.name;
@@ -57,6 +58,7 @@ export const useAuthStore = defineStore("auth", {
     },
     async login(credentials: LoginRequest) {
       const { data } = await axios.post("/v2/login/", credentials);
+      localStorage.removeItem("dashboard_deadline");
       this.username = data.username;
       this.name = data.name;
       this.token = data.token;
@@ -64,17 +66,37 @@ export const useAuthStore = defineStore("auth", {
 
       return data;
     },
-    async logout() {
-      if (this.token !== null) {
-        try {
-          await axios.post("/logout/");
-        } catch {}
-      }
+    clearSession() {
       this.token = null;
       this.username = null;
       this.name = null;
       this.ssoLoginProvider = null;
       this.provider_id = null;
+      this.next = null;
+      // VueUse normally writes later. Also clear synchronously before navigation.
+      for (const key of [
+        "access_token",
+        "dashboard_deadline",
+        "user_name",
+        "name",
+        "sso_provider",
+        "provider_id",
+        "next",
+      ]) {
+        localStorage.removeItem(key);
+      }
+    },
+    async logout() {
+      const token = this.token;
+      this.clearSession();
+      if (token) {
+        try {
+          await axios.post("/logout/", null, {
+            headers: { Authorization: "Token " + token },
+            timeout: 4000,
+          });
+        } catch {}
+      }
     },
     async setupTotp(): Promise<TOTPSetupResponse | false> {
       const { data } = await axios.post("/accounts/users/setup_totp/");
