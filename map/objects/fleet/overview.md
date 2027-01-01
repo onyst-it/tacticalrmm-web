@@ -3,8 +3,8 @@ type: object
 cluster: fleet
 universe: live
 status: verified
-verified_on: 2026-12-29
-revision: 0823d96e0c0720110bc45fcf81254943d60f00c5
+verified_on: 2027-01-01
+revision: 4f9532cd5293ad587bcaf3c3cbdebff34a69da2b
 entity: src/components/agents/SummaryTab.vue
 ---
 
@@ -18,11 +18,11 @@ Missing recovery records and missing permission to access them mean different th
 
 ## Shape
 
-The component reads a scoped status response, derives coverage and clears transient values on unmount.
+The component checks password and recovery permissions independently. It shows rotation readiness and the last report separately from access. Manual entry and initialization require separate write authority. It clears transient display state on loss of access, refresh failure or unmount.
 
 ## Connected to
 
-The Overview panel combines report and access state. The custom field editor is separate.
+Settings → Permissions Manager → Windows Overview exposes two independent checks. One TRMM role may include both. Super User includes both automatically. The server still verifies every read and controls the availability of records.
 
 ## If you change this
 
@@ -36,7 +36,10 @@ The current operator session reads status. Use synthetic values in tests.
 ## See
 
 - [src/components/agents/SummaryTab.vue:244](../../../src/components/agents/SummaryTab.vue#L244)
-- [src/components/agents/WindowsOverview.vue:271](../../../src/components/agents/WindowsOverview.vue#L271)
-- [src/components/agents/WindowsOverview.vue:327](../../../src/components/agents/WindowsOverview.vue#L327)
+- [src/components/accounts/RolesForm.vue:156](../../../src/components/accounts/RolesForm.vue#L156)
+- [src/components/accounts/RolesForm.vue:167](../../../src/components/accounts/RolesForm.vue#L167)
+- [src/utils/overviewAccess.js:3](../../../src/utils/overviewAccess.js#L3)
+- [src/components/agents/WindowsOverview.vue:294](../../../src/components/agents/WindowsOverview.vue#L294)
+- [src/components/agents/WindowsOverview.vue:337](../../../src/components/agents/WindowsOverview.vue#L337)
 - [src/utils/recoveryCoverage.js:9](../../../src/utils/recoveryCoverage.js#L9)
-- [src/components/agents/WindowsOverview.vue:473](../../../src/components/agents/WindowsOverview.vue#L473)
+- [src/components/agents/WindowsOverview.vue:504](../../../src/components/agents/WindowsOverview.vue#L504)

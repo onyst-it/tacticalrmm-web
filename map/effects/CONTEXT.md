@@ -17,6 +17,7 @@
 | Search the Assets tab | [Hardware detail search](../objects/fleet/hardware.md) | [assetDetailsSearch.test.mjs](../../test/assetDetailsSearch.test.mjs) |
 | Page full activity | [Recent and full activity](../objects/fleet/activity.md) | Check the last cursor and a changed device |
 | Display Windows Overview | [Windows security panel](../objects/fleet/overview.md) | [recoveryCoverage.test.mjs](../../test/recoveryCoverage.test.mjs) |
+| Change Windows viewer roles | [Windows security panel](../objects/fleet/overview.md) | [overviewAccess.test.mjs](../../test/overviewAccess.test.mjs) and the backend permission matrix |
 | Edit field opt-ins | [Custom field permissions](../objects/settings/fields.md) | Check new fields and a non-agent definition |
 | Edit a group or review a rollback | [Agent Updates dialog](../objects/settings/groups.md) → [Preview and apply a group](../processes/review.md) | Check stale preview rejection with a mocked response |
 | Configure CortenDesk | [CortenDesk policy form](../objects/settings/cortendesk.md) | Check an empty policy selection against a mock |
