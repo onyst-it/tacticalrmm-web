@@ -4,7 +4,7 @@ cluster: settings
 universe: live
 status: verified
 verified_on: 2027-01-01
-revision: 10b14bed8c6c9fc47ebe705f16b2c7110da53448
+revision: 6d5638759d3d8b81f7347bbc34fd5f207da3346f
 entity: package.json
 ---
 
@@ -37,6 +37,7 @@ CI verifies the static bundle before publishing a master candidate. The independ
 
 - [.github/workflows/frontend-linting.yml:61](../../../.github/workflows/frontend-linting.yml#L61)
 - [package.json:3](../../../package.json#L3)
+- [package.json:4](../../../package.json#L4)
 - [src/layouts/MainLayout.vue:290](../../../src/layouts/MainLayout.vue#L290)
 - [package.json:9](../../../package.json#L9)
 - [scripts/monaco.cjs:17](../../../scripts/monaco.cjs#L17)
