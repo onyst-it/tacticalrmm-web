@@ -37,7 +37,7 @@
               />
               <q-btn
                 v-if="
-                  status.operator &&
+                  access.admin &&
                   status.updated &&
                   ['idle', 'ack'].includes(status.state)
                 "
@@ -53,7 +53,7 @@
               />
               <q-btn
                 v-if="
-                  status.operator &&
+                  access.initialize &&
                   status.state === 'unmanaged' &&
                   report.admin_rotation_enabled
                 "
@@ -64,7 +64,14 @@
                 @click="initialize"
               />
             </div>
-            <div class="text-caption">onyst_admin.la · {{ adminStatus }}</div>
+            <div class="text-caption">
+              onyst_admin.la<template v-if="adminStatus">
+                · {{ adminStatus }}</template
+              >
+            </div>
+            <div v-if="!access.admin && !unavailable" class="text-caption">
+              {{ accessMessage(status, "View Local Admin Password") }}
+            </div>
           </div>
         </div>
         <div class="field">
@@ -117,7 +124,7 @@
         <div class="row items-center">
           <b>BitLocker Keys</b><q-space />
           <q-btn
-            v-if="status.operator"
+            v-if="access.addRecovery"
             dense
             flat
             no-caps
@@ -125,7 +132,7 @@
             @click="addRecord"
           />
           <q-btn
-            v-if="status.records?.length"
+            v-if="access.recovery && status.records?.length"
             dense
             flat
             round
@@ -136,7 +143,7 @@
           />
         </div>
         <div
-          v-if="status.operator"
+          v-if="access.recovery"
           class="q-my-sm"
           aria-label="Hourly recovery coverage"
         >
@@ -153,42 +160,48 @@
           <div v-if="!coverageRows.length" class="text-warning">
             No volumes reported. Coverage is unknown.
           </div>
-          <div class="text-caption">
-            {{ escrowNotice(report.escrow_status) }}
-          </div>
+        </div>
+        <div v-if="status.reported" class="text-caption">
+          {{ escrowNotice(report.escrow_status) }}
         </div>
         <div class="records q-pa-sm" tabindex="0">
-          <div v-if="status.recorded" class="text-caption">
-            Updated {{ date(status.recorded) }}
-          </div>
-          <div
-            v-for="(item, i) in status.records"
-            :key="item.id"
-            class="q-my-sm"
-          >
-            <div>
-              {{ item.drive || "Volume " + item.volume }} · {{ item.id }}
-            </div>
-            <code>{{ keys[i] || "••••••••••••••••" }}</code>
-            <q-btn
-              v-if="keys[i]"
-              flat
-              round
-              dense
-              icon="content_copy"
-              :aria-label="'Copy ' + item.drive + ' recovery key'"
-              @click="copyToClipboard(keys[i])"
-            />
-          </div>
-          <span v-if="!status.records?.length">{{
-            status.operator
-              ? "No recovery records stored."
-              : "Recovery records require authorized access."
+          <span v-if="unavailable">Windows inventory is unavailable.</span>
+          <span v-else-if="!access.recovery">{{
+            accessMessage(status, "View BitLocker Recovery Keys")
           }}</span>
+          <template v-else>
+            <div v-if="status.recorded" class="text-caption">
+              Updated {{ date(status.recorded) }}
+            </div>
+            <div
+              v-for="(item, i) in status.records"
+              :key="item.id"
+              class="q-my-sm"
+            >
+              <div>
+                {{ item.drive || "Volume " + item.volume }} · {{ item.id }}
+              </div>
+              <code>{{ keys[i] || "••••••••••••••••" }}</code>
+              <q-btn
+                v-if="keys[i]"
+                flat
+                round
+                dense
+                icon="content_copy"
+                :aria-label="'Copy ' + item.drive + ' recovery key'"
+                @click="copyToClipboard(keys[i])"
+              />
+            </div>
+            <span v-if="!status.records?.length"
+              >No recovery records stored.</span
+            >
+          </template>
         </div>
         <div class="text-caption q-mt-xs">
-          Revealed values hide after 20 seconds. Opening the local password
-          schedules rotation in 24 hours.
+          TRMM logs reveal requests. Values hide after 20 seconds.
+          <template v-if="access.admin">
+            Opening the local password schedules rotation in 24 hours.
+          </template>
         </div>
       </div>
     </div>
@@ -252,10 +265,16 @@ import axios from "axios";
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { useQuasar, copyToClipboard } from "quasar";
 import { coverage, escrowNotice } from "@/utils/recoveryCoverage";
+import {
+  accessMessage,
+  overviewAccess,
+  rotationStatus,
+} from "@/utils/overviewAccess";
 
 const props = defineProps({ agentId: { type: String, required: true } });
 const q = useQuasar();
 const status = ref({}),
+  unavailable = ref(false),
   busy = ref(false),
   password = ref(""),
   keys = ref([]),
@@ -272,6 +291,7 @@ const url =
 const controller = new AbortController();
 const config = { signal: controller.signal, skipGlobalErrorNotify: true };
 const report = computed(() => status.value.report || {});
+const access = computed(() => overviewAccess(status.value));
 const coverageRows = computed(() =>
   coverage(report.value.volumes, status.value.records),
 );
@@ -293,18 +313,11 @@ const date = (value) => new Date(value).toLocaleString();
 const flag = (value) =>
   value === true ? "True" : value === false ? "False" : "Unknown";
 import { browserRecipient, checkRecords } from "@/utils/browserRecipient";
-const adminStatus = computed(() => {
-  const s = status.value;
-  if (s.relogin) return "Sign out and sign in with TRMM 2FA to unlock";
-  if (!s.operator) return "Restricted";
-  if (s.state === "unmanaged" && !s.report?.admin_rotation_enabled)
-    return "Awaiting endpoint enrollment";
-  if (s.state === "unmanaged") return "Not enrolled";
-  if (!["idle", "ack"].includes(s.state))
-    return "Pending endpoint confirmation";
-  if (s.due) return "Rotation due " + date(s.due);
-  return "Last confirmed " + date(s.updated);
-});
+const adminStatus = computed(() =>
+  unavailable.value
+    ? "Windows inventory is unavailable"
+    : rotationStatus(status.value, date),
+);
 let timer, refreshTimer, purpose;
 function clear() {
   password.value = "";
@@ -325,9 +338,27 @@ async function refresh() {
   if (busy.value) return;
   try {
     const { data } = await axios.get(url, config);
-    if (!controller.signal.aborted) status.value = data;
+    if (controller.signal.aborted) return;
+    const next = overviewAccess(data);
+    if (
+      password.value &&
+      (!next.admin || status.value.updated !== data.updated)
+    )
+      clear();
+    if (
+      keys.value.length &&
+      (!next.recovery || status.value.recorded !== data.recorded)
+    )
+      clear();
+    if (!next.addRecovery) adding.value = false;
+    status.value = data;
+    unavailable.value = false;
   } catch {
-    message.value = "Windows inventory is unavailable.";
+    if (controller.signal.aborted) return;
+    clear();
+    adding.value = false;
+    status.value = {};
+    unavailable.value = true;
   }
 }
 async function save(data) {

@@ -143,6 +143,40 @@
               />
             </div>
           </q-card-section>
+          <div class="text-subtitle2">Windows Overview</div>
+          <q-separator />
+          <q-card-section>
+            <div class="q-gutter-sm">
+              <q-checkbox
+                :model-value="
+                  localRole.is_superuser ||
+                  !!localRole.can_view_local_admin_password
+                "
+                :disable="localRole.is_superuser"
+                label="View Local Admin Password"
+                @update:model-value="
+                  localRole.can_view_local_admin_password = $event
+                "
+              />
+              <q-checkbox
+                :model-value="
+                  localRole.is_superuser ||
+                  !!localRole.can_view_bitlocker_recovery_keys
+                "
+                :disable="localRole.is_superuser"
+                label="View BitLocker Recovery Keys"
+                @update:model-value="
+                  localRole.can_view_bitlocker_recovery_keys = $event
+                "
+              />
+            </div>
+            <div class="text-caption q-mt-sm">
+              Applies to current and future Windows assets in this role's client
+              and site scope. Viewing requires List Agents and a verified vault
+              session. Super User includes both permissions. TRMM logs each
+              request.
+            </div>
+          </q-card-section>
           <div class="text-subtitle2">Core</div>
           <q-separator />
           <q-card-section class="row">
@@ -486,6 +520,8 @@ export default {
           can_uninstall_agents: false,
           can_update_agents: false,
           can_edit_agent: false,
+          can_view_local_admin_password: false,
+          can_view_bitlocker_recovery_keys: false,
           can_manage_procs: false,
           can_view_eventlogs: false,
           can_send_cmd: false,
