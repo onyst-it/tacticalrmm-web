@@ -4,7 +4,7 @@ cluster: settings
 universe: live
 status: verified
 verified_on: 2027-01-01
-revision: 6d5638759d3d8b81f7347bbc34fd5f207da3346f
+revision: 1b59776a0e359dae92bc3410b0e7b84d786c2e05
 entity: package.json
 ---
 
@@ -22,7 +22,7 @@ Package metadata supplies the release number. The build generates worker files a
 
 ## Connected to
 
-Connects Monaco entry points, worker names and the CI archive.
+The UI combines `version` and `onystRevision` for the display version. The [backend receipt](https://github.com/onyst-it/tacticalrmm/blob/master/map/objects/delivery/pair.md) identifies the dashboard by the entry script in the archive. Check both when a browser appears to be running an older release.
 
 ## If you change this
 
@@ -32,6 +32,8 @@ Connects Monaco entry points, worker names and the CI archive.
 ## Surfaces
 
 CI verifies the static bundle before publishing a master candidate. The independent backend release service pairs it with the current API, skips unchanged bytes and checks the site before activation. Confirm each served editor worker. A changed worker path may require a reviewed gateway update.
+
+For a stale dashboard, compare the entry script in the candidate HTML, the served document and the browser network log. Test both the root URL and a direct login navigation. Check that the HTML response uses `Cache-Control: private, no-store` and retains its security headers. Hashed assets can be cached separately. Use the [session scenarios](../fleet/session.md) to confirm a rejected session never opens the inventory view.
 
 ## See
 
