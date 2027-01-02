@@ -3,7 +3,7 @@ type: process
 universe: live
 status: verified
 verified_on: 2027-01-01
-revision: 6d5638759d3d8b81f7347bbc34fd5f207da3346f
+revision: 3882da8697e0cbda890d70137e171d31aa20ab2f
 consumes: [../objects/settings/build.md]
 produces: [../objects/settings/build.md]
 ---

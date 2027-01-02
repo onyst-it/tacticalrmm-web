@@ -4,7 +4,7 @@ cluster: fleet
 universe: live
 status: verified
 verified_on: 2027-01-01
-revision: 10b14bed8c6c9fc47ebe705f16b2c7110da53448
+revision: 3882da8697e0cbda890d70137e171d31aa20ab2f
 entity: src/components/agents/SummaryTab.vue
 ---
 
